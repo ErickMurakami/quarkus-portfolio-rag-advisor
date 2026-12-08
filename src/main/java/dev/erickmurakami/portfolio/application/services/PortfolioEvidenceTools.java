@@ -50,10 +50,10 @@ public class PortfolioEvidenceTools {
             """)
     public String searchPortfolioEvidence(@P("Specific technical topic to investigate") String topic) {
         if (devId == null) {
-            return "Evidence search unavailable";
+            return "Evidence search is unavailable.";
         }
         if (calls >= MAX_CALLS) {
-            return "Additional evidence search limit reached";
+            return "Additional evidence search limit reached.";
         }
 
         // Count attempts, including invalid or duplicate requests
@@ -70,7 +70,7 @@ public class PortfolioEvidenceTools {
         }
 
         if (!queries.add(normalized.toLowerCase(Locale.ROOT))) {
-            return "This query has already been executed";
+            return "This query has already been executed.";
         }
 
         List<RetrievedChunk> chunks;
@@ -78,7 +78,7 @@ public class PortfolioEvidenceTools {
         try {
             chunks = service.retrievePublic(devId, normalized);
         } catch (RuntimeException e) {
-            return "Additional evidence search failed";
+            return "Additional evidence search failed.";
         }
 
         if (chunks == null || chunks.isEmpty()) {
