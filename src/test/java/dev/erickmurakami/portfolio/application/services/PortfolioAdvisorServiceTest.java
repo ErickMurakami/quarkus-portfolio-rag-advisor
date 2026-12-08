@@ -25,10 +25,16 @@ import dev.erickmurakami.portfolio.domain.enums.TipPriority;
 
 @ExtendWith(MockitoExtension.class)
 class PortfolioAdvisorServiceTest {
-    @Mock PortfolioRetrievalService retrieval;
-    @Mock PortfolioAdvisorAi ai;
-    @Spy ObjectMapper mapper = new ObjectMapper();
-    @InjectMocks PortfolioAdvisorService service;
+    @Mock
+    PortfolioRetrievalService retrieval;
+    @Mock
+    PortfolioAdvisorAi ai;
+    @Mock
+    PortfolioEvidenceTools tool;
+    @Spy
+    ObjectMapper mapper = new ObjectMapper();
+    @InjectMocks
+    PortfolioAdvisorService service;
 
     private static final String QUESTION = "How can I improve?";
     private static final String PUBLIC = "https://github.com/synthetic/public-demo";
@@ -83,9 +89,9 @@ class PortfolioAdvisorServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{\"answer\":\"OK\"}",
+    @ValueSource(strings = { "{\"answer\":\"OK\"}",
             "{\"answer\":\"OK\",\"strengths\":null,\"tips\":null}",
-            "{\"answer\":\"OK\",\"strengths\":[],\"tips\":[]}"})
+            "{\"answer\":\"OK\",\"strengths\":[],\"tips\":[]}" })
     void shouldNormalizeMissingNullAndEmptyLists(String json) {
         evidenceAndResponse(json);
         var result = service.advise(1L, QUESTION);
@@ -94,14 +100,14 @@ class PortfolioAdvisorServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"null", "[]"})
+    @ValueSource(strings = { "null", "[]" })
     void shouldNormalizeNullAndEmptyRelatedRepositories(String relatedRepos) {
         evidenceAndResponse("{\"answer\":\"OK\",\"tips\":[{\"relatedRepos\":" + relatedRepos + "}]}");
         assertTrue(service.advise(1L, QUESTION).tips().getFirst().relatedRepos().isEmpty());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"not JSON", "", " ", "{", "{\"answer\":\"OK\",\"tips\":[{\"priority\":\"URGENT\"}]}"})
+    @ValueSource(strings = { "not JSON", "", " ", "{", "{\"answer\":\"OK\",\"tips\":[{\"priority\":\"URGENT\"}]}" })
     void shouldRejectInvalidJson(String json) {
         evidenceAndResponse(json);
         var error = assertThrows(IllegalStateException.class, () -> service.advise(1L, QUESTION));
@@ -110,7 +116,7 @@ class PortfolioAdvisorServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"null", "{}", "{\"answer\":null}", "{\"answer\":\"\"}", "{\"answer\":\"   \"}"})
+    @ValueSource(strings = { "null", "{}", "{\"answer\":null}", "{\"answer\":\"\"}", "{\"answer\":\"   \"}" })
     void shouldRejectEmptyAnalysis(String json) {
         evidenceAndResponse(json);
         assertEquals("AI returned an empty analysis.", assertThrows(IllegalStateException.class,
@@ -130,7 +136,8 @@ class PortfolioAdvisorServiceTest {
             return mapper.writeValueAsString(new dev.erickmurakami.portfolio.application.dto.AdvisorDraft(
                     identifyingContent, List.of(identifyingContent), List.of(
                             new dev.erickmurakami.portfolio.application.dto.PortfolioTip(
-                                    identifyingContent, identifyingContent, TipPriority.LOW, List.of("private-demo")))));
+                                    identifyingContent, identifyingContent, TipPriority.LOW,
+                                    List.of("private-demo")))));
         });
         var result = service.advise(1L, QUESTION);
         assertEquals(identifyingContent, result.answer());

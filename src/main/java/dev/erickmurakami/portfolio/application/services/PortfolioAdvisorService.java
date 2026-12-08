@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,61 +30,83 @@ public class PortfolioAdvisorService {
     PortfolioAdvisorAi ai;
 
     @Inject
+    PortfolioEvidenceTools tool;
+
+    @Inject
     ObjectMapper mapper;
 
     public AdvisorResponse advise(Long devId, String question) {
-        List<RetrievedChunk> chunks = retrieval.retrieve(devId, question);
+        List<RetrievedChunk> initialChunks = retrieval.retrieve(devId, question);
 
-        if (chunks.isEmpty()) {
+        if (initialChunks.isEmpty()) {
+            return new AdvisorResponse("No evidence found for the developer", List.of(), List.of(), List.of());
+        }
+
+        tool.begin(devId);
+
+        try {
+            Map<String, String> initialAliases = repositoryAliases(initialChunks);
+
+            String prompt = buildPrompt(question, initialChunks, initialAliases);
+
+            AdvisorDraft draft = parse(ai.analyse(prompt));
+
+            Map<Long, RetrievedChunk> allChunks = new LinkedHashMap<>();
+
+            for (RetrievedChunk chunk : initialChunks) {
+                allChunks.putIfAbsent(chunk.id(), chunk);
+            }
+
+            for (RetrievedChunk chunk : tool.additionalEvidence()) {
+                allChunks.putIfAbsent(chunk.id(), chunk);
+            }
+
+            List<RetrievedChunk> combinedEvidence = List.copyOf(allChunks.values());
+
+            Map<String, String> aliases = repositoryAliases(initialChunks);
+
+            Map<String, PortfolioSource> sources = new LinkedHashMap<>();
+
+            for (RetrievedChunk chunk : combinedEvidence) {
+                String reference = chunk.sourceReference();
+
+                boolean privateRepo = chunk.accessScope() == AccessScope.PRIVATE;
+
+                sources.putIfAbsent(
+                        reference,
+                        new PortfolioSource(aliases.get(reference), privateRepo ? null : reference,
+                                chunk.similarity()));
+            }
+
+            Set<String> allowedRepos = sources.values()
+                    .stream()
+                    .map(r -> r.repo())
+                    .collect(Collectors.toSet());
+
+            List<PortfolioTip> tips = draft.tips() == null
+                    ? List.of()
+                    : draft.tips().stream()
+                            .filter(Objects::nonNull)
+                            .map(tip -> new PortfolioTip(
+                                    tip.title(),
+                                    tip.description(),
+                                    tip.priority(),
+                                    tip.relatedRepos() == null
+                                            ? List.of()
+                                            : tip.relatedRepos().stream()
+                                                    .filter(allowedRepos::contains)
+                                                    .distinct()
+                                                    .toList()))
+                            .toList();
+
             return new AdvisorResponse(
-                    "No evidence found for the developer",
-                    List.of(),
-                    List.of(),
-                    List.of());
+                    draft.answer(),
+                    draft.strengths() == null ? List.of() : List.copyOf(draft.strengths()),
+                    tips,
+                    List.copyOf(sources.values()));
+        } finally {
+            tool.clear();
         }
-
-        Map<String, String> aliases = repositoryAliases(chunks);
-        String prompt = buildPrompt(question, chunks, aliases);
-        AdvisorDraft draft = parse(ai.analyse(prompt));
-
-        Map<String, PortfolioSource> sources = new LinkedHashMap<>();
-
-        for (RetrievedChunk chunk : chunks) {
-            String reference = chunk.sourceReference();
-
-            boolean privateRepo = chunk.accessScope() == AccessScope.PRIVATE;
-
-            sources.putIfAbsent(reference, new PortfolioSource(
-                    aliases.get(reference),
-                    privateRepo ? null : reference,
-                    chunk.similarity()));
-        }
-
-        Set<String> allowedRepos = sources.values()
-                .stream()
-                .map(p -> p.repo())
-                .collect(Collectors.toSet());
-
-        List<PortfolioTip> tips = draft.tips() == null
-                ? List.of()
-                : draft.tips().stream()
-                        .filter(tip -> tip != null)
-                        .map(tip -> new PortfolioTip(
-                                tip.title(),
-                                tip.description(),
-                                tip.priority(),
-                                tip.relatedRepos() == null
-                                        ? List.of()
-                                        : tip.relatedRepos().stream()
-                                                .filter(allowedRepos::contains)
-                                                .distinct()
-                                                .toList()))
-                        .toList();
-
-        return new AdvisorResponse(draft.answer(),
-                draft.strengths() == null ? List.of() : List.copyOf(draft.strengths()),
-                tips,
-                List.copyOf(sources.values()));
     }
 
     private String buildPrompt(String question, List<RetrievedChunk> chunks, Map<String, String> aliases) {
