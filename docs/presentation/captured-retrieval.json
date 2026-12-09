@@ -1,0 +1,236 @@
+{
+ "capturedAt": "2026-12-09",
+ "developerId": 1,
+ "scope": "PUBLIC only",
+ "note": "Live results from the speaker's own public READMEs (Gemini gemini-embedding-001, 1024 dims, pgvector). Excerpts truncated.",
+ "queries": {
+  "Quarkus multitenancy": {
+   "FOCUSED": [
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7435,
+     "excerpt": "# Quarkus Schema-per-Tenant  [English](README.md) | [Português](README.pt-BR.md)  A small REST API demonstrating schema-"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7403,
+     "excerpt": "## Run locally  Start the database:  ```bash docker compose up -d ```  Or use Podman Compose:  ```bash podman compose up"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7247,
+     "excerpt": "## Project structure  ```text src/main/java/dev/erick/multitenancy/ ├── dto/          # Request and response records ├──"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7213,
+     "excerpt": "## Architecture and request flow  ```mermaid flowchart TD     A[POST /auth/login] --> B[public.app_users]     B --> C[Si"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.716,
+     "excerpt": "## How it works  1. Anonymous `POST /auth/login` requests resolve to `public`, allowing login to query the shared `publi"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7148,
+     "excerpt": "## Shared schema vs. schema-per-tenant  Both approaches can use one database and keep shared data in a common schema. Th"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7114,
+     "excerpt": "### Unit tests  ```bash mvn test ```  JUnit/Mockito tests check login success and rejection, JWT claim construction with"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7077,
+     "excerpt": "### Integration tests  ```bash mvn verify ```  This command runs both the unit tests (Surefire) and the integration test"
+    }
+   ],
+   "OVERVIEW": [
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7435,
+     "excerpt": "# Quarkus Schema-per-Tenant  [English](README.md) | [Português](README.pt-BR.md)  A small REST API demonstrating schema-"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7403,
+     "excerpt": "## Run locally  Start the database:  ```bash docker compose up -d ```  Or use Podman Compose:  ```bash podman compose up"
+    },
+    {
+     "repo": "quarkus-portfolio-rag-advisor",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-portfolio-rag-advisor/blob/main/README.md",
+     "similarity": 0.6927,
+     "excerpt": "## Related Guides  - Qute ([guide](https://quarkus.io/guides/qute)): Offer templating support for web, email, etc in a b"
+    },
+    {
+     "repo": "dynamo-fitness-core",
+     "sourceReference": "https://github.com/ErickMurakami/dynamo-fitness-core/blob/main/README.md",
+     "similarity": 0.6757,
+     "excerpt": "### SmallRye Health  Monitor your application's health using SmallRye Health  [Related guide section...](https://quarkus"
+    },
+    {
+     "repo": "Econolyze",
+     "sourceReference": "https://github.com/ErickMurakami/Econolyze/blob/main/README.md",
+     "similarity": 0.6748,
+     "excerpt": "## Technology and architecture  All backend services target **Java 21**. Auth, financial, and gateway use **Quarkus 3.32"
+    },
+    {
+     "repo": "quarkus-portfolio-rag-advisor",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-portfolio-rag-advisor/blob/main/README.md",
+     "similarity": 0.6718,
+     "excerpt": "## Packaging and running the application  The application can be packaged using:  ```shell script ./mvnw package ```  It"
+    },
+    {
+     "repo": "dynamo-fitness-core",
+     "sourceReference": "https://github.com/ErickMurakami/dynamo-fitness-core/blob/main/README.md",
+     "similarity": 0.6701,
+     "excerpt": "# liftsync  This project uses Quarkus, the Supersonic Subatomic Java Framework.  If you want to learn more about Quarkus"
+    },
+    {
+     "repo": "Econolyze",
+     "sourceReference": "https://github.com/ErickMurakami/Econolyze/blob/main/README.md",
+     "similarity": 0.6627,
+     "excerpt": "# Econolyze  Português: [README_pt.md](README_pt.md)  ![Econolyze — personal finance backend](docs/images/econolyze.svg)"
+    }
+   ]
+  },
+  "Como o sistema isola os dados de clientes diferentes?": {
+   "FOCUSED": [
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7176,
+     "excerpt": "## What about PostgreSQL Row Level Security?  PostgreSQL Row Level Security (RLS) applies row access restrictions direct"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7153,
+     "excerpt": "## Shared schema vs. schema-per-tenant  Both approaches can use one database and keep shared data in a common schema. Th"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7121,
+     "excerpt": "## Architecture and request flow  ```mermaid flowchart TD     A[POST /auth/login] --> B[public.app_users]     B --> C[Si"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.6989,
+     "excerpt": "## Why schema-per-tenant?  In a shared-schema implementation, tenants commonly share a table with a discriminator such a"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.6855,
+     "excerpt": "## How it works  1. Anonymous `POST /auth/login` requests resolve to `public`, allowing login to query the shared `publi"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.678,
+     "excerpt": "## Out of scope  Production-grade authentication, password hashing, refresh tokens, rate limiting, automatic tenant prov"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.6744,
+     "excerpt": "## When to choose each approach  Choose **shared schema** when tenants share a data model and simpler migrations, provis"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.6679,
+     "excerpt": "# Quarkus Schema-per-Tenant  [English](README.md) | [Português](README.pt-BR.md)  A small REST API demonstrating schema-"
+    }
+   ],
+   "OVERVIEW": [
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7176,
+     "excerpt": "## What about PostgreSQL Row Level Security?  PostgreSQL Row Level Security (RLS) applies row access restrictions direct"
+    },
+    {
+     "repo": "quarkus-schema-per-tenant",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
+     "similarity": 0.7153,
+     "excerpt": "## Shared schema vs. schema-per-tenant  Both approaches can use one database and keep shared data in a common schema. Th"
+    }
+   ]
+  },
+  "Qual é a experiência com Docker e deploy?": {
+   "FOCUSED": [
+    {
+     "repo": "logistic-ui",
+     "sourceReference": "https://github.com/ErickMurakami/logistic-ui/blob/main/README.md",
+     "similarity": 0.6873,
+     "excerpt": "### Desenvolvimento  ```bash npm install npm run dev ```  A aplicação ficará disponível em: http://localhost:5173 Produç"
+    },
+    {
+     "repo": "Econolyze",
+     "sourceReference": "https://github.com/ErickMurakami/Econolyze/blob/main/README.md",
+     "similarity": 0.6409,
+     "excerpt": "## Continuous integration and deployment  [Validate backend](.github/workflows/validate-backend.yml) runs on pushes and "
+    },
+    {
+     "repo": "CRUD_Using_Asp.net_and_React",
+     "sourceReference": "https://github.com/ErickMurakami/CRUD_Using_Asp.net_and_React/blob/main/README.md",
+     "similarity": 0.6402,
+     "excerpt": "## Tecnologias Utilizadas"
+    },
+    {
+     "repo": "OngSystemBeta",
+     "sourceReference": "https://github.com/ErickMurakami/OngSystemBeta/blob/main/README.md",
+     "similarity": 0.6402,
+     "excerpt": "## Tecnologias Utilizadas"
+    },
+    {
+     "repo": "Logistic",
+     "sourceReference": "https://github.com/ErickMurakami/Logistic/blob/main/README.md",
+     "similarity": 0.6363,
+     "excerpt": "## Como executar o projeto completo (Backend + Frontend)  1. Clone os dois repositórios lado a lado:  ```bash git clone "
+    },
+    {
+     "repo": "Langchain4jFhir",
+     "sourceReference": "https://github.com/ErickMurakami/Langchain4jFhir/blob/main/README.md",
+     "similarity": 0.6337,
+     "excerpt": "## Dockerfile  The docker-compose setup launches:  IRIS database  Ollama with LLaMA 3.2 1B model  Open Web UI for chatti"
+    },
+    {
+     "repo": "quarkus-rate-limiter",
+     "sourceReference": "https://github.com/ErickMurakami/quarkus-rate-limiter/blob/master/README.md",
+     "similarity": 0.6314,
+     "excerpt": "## Running  ```bash docker compose up --build ```  For development with hot reload, bring up only Redis and run the app "
+    },
+    {
+     "repo": "CRUD_Using_Asp.net_and_React",
+     "sourceReference": "https://github.com/ErickMurakami/CRUD_Using_Asp.net_and_React/blob/main/README.md",
+     "similarity": 0.6285,
+     "excerpt": "### Comandos Executados"
+    }
+   ],
+   "OVERVIEW": [
+    {
+     "repo": "logistic-ui",
+     "sourceReference": "https://github.com/ErickMurakami/logistic-ui/blob/main/README.md",
+     "similarity": 0.6873,
+     "excerpt": "### Desenvolvimento  ```bash npm install npm run dev ```  A aplicação ficará disponível em: http://localhost:5173 Produç"
+    }
+   ]
+  }
+ }
+}

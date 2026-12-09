@@ -1,0 +1,7 @@
+{
+  "name": "deck-tools",
+  "private": true,
+  "description": "Dev-only generator for the meetup deck; not part of the application.",
+  "scripts": { "build": "node build-deck.cjs" },
+  "dependencies": { "pptxgenjs": "^4.0.1" }
+}
