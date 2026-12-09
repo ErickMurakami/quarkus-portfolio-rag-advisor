@@ -90,7 +90,7 @@ public class DeveloperProfileServiceTest {
     @Test
     void shouldThrowExceptionWhenDeveloperNotFoundById() {
         when(repository.findByIdOptional(1L)).thenReturn(Optional.empty());
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+        jakarta.ws.rs.NotFoundException exception = assertThrows(jakarta.ws.rs.NotFoundException.class, () -> {
             service.findById(1L);
         });
         assertEquals("Developer profile not found for ID: 1", exception.getMessage());

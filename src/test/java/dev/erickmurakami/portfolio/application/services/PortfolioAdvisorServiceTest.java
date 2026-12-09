@@ -148,6 +148,23 @@ class PortfolioAdvisorServiceTest {
         assertNull(result.sources().getFirst().sourceReference());
     }
 
+    @Test
+    void shouldNameRepositoriesFoundOnlyThroughEvidenceTool() {
+        String extra = "https://github.com/synthetic/tool-only";
+        when(retrieval.retrieve(1L, QUESTION)).thenReturn(List.of(chunk(1, PUBLIC, AccessScope.PUBLIC, "Java")));
+        when(tool.additionalEvidence()).thenReturn(List.of(chunk(9, extra, AccessScope.PUBLIC, "Flyway")));
+        when(ai.analyse(anyString())).thenReturn("""
+                {"answer":"ok","strengths":[],"tips":[{"title":"t","description":"d","priority":"LOW",
+                "relatedRepos":["tool-only"]}]}""");
+
+        var result = service.advise(1L, QUESTION);
+
+        assertEquals(List.of(
+                new PortfolioSource("public-demo", PUBLIC, 0.9),
+                new PortfolioSource("tool-only", extra, 0.9)), result.sources());
+        assertEquals(List.of("tool-only"), result.tips().getFirst().relatedRepos());
+    }
+
     private void evidenceAndResponse(String response) {
         when(retrieval.retrieve(1L, QUESTION)).thenReturn(List.of(chunk(1, PUBLIC, AccessScope.PUBLIC, "Java")));
         when(ai.analyse(anyString())).thenReturn(response);

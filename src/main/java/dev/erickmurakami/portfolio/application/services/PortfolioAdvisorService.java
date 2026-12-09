@@ -63,7 +63,9 @@ public class PortfolioAdvisorService {
 
             List<RetrievedChunk> combinedEvidence = List.copyOf(allChunks.values());
 
-            Map<String, String> aliases = repositoryAliases(initialChunks);
+            // Initial chunks come first, so aliases already shown to the model stay stable;
+            // repositories found only through the evidence tool are named as well.
+            Map<String, String> aliases = repositoryAliases(combinedEvidence);
 
             Map<String, PortfolioSource> sources = new LinkedHashMap<>();
 

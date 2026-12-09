@@ -11,6 +11,7 @@ import dev.erickmurakami.portfolio.infrastructure.repository.DeveloperProfileRep
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
 
 @ApplicationScoped
 public class DeveloperProfileService {
@@ -33,7 +34,7 @@ public class DeveloperProfileService {
 
     @Transactional
     public DeveloperProfileResponse findById(Long id){
-        return DeveloperProfileResponse.from(repository.findByIdOptional(id).orElseThrow(() -> new RuntimeException("Developer profile not found for ID: " + id)));
+        return DeveloperProfileResponse.from(repository.findByIdOptional(id).orElseThrow(() -> new NotFoundException("Developer profile not found for ID: " + id)));
     }
 
     @Transactional

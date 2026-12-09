@@ -302,6 +302,7 @@ if (advisorForm) {
     }
   });
   document.addEventListener('developer-changed', () => {
+    const hadAdvisorOutput = byId('advisor-state').dataset.state !== 'idle';
     ++advisorVersion;
     advisorController?.abort();
     appState.advisor = null;
@@ -310,7 +311,8 @@ if (advisorForm) {
     const button = advisorForm.querySelector('[type="submit"]');
     button.disabled = false;
     setText(button, 'Analyze portfolio');
-    setAdvisorState('changed', 'Developer changed. Run a new analysis.');
+    if (hadAdvisorOutput) setAdvisorState('changed', 'Developer changed. Run a new analysis.');
+    else setAdvisorState('idle', 'Select a developer and ask a question to begin.');
   });
 }
 
@@ -318,13 +320,14 @@ let retrievalController;
 let retrievalVersion = 0;
 const retrievalForm = byId('retrieval-form');
 function clearRetrieval() {
+  const hadOutput = Object.keys(appState.retrieval).length > 0 || byId('retrieval-results').children.length > 0;
   appState.retrieval = {};
   ++retrievalVersion;
   retrievalController?.abort();
   byId('retrieval-results').replaceChildren();
   byId('retrieval-results').setAttribute('aria-busy', 'false');
   retrievalForm.querySelectorAll('[type="submit"]').forEach(button => { button.disabled = false; });
-  status('retrieval-status', 'Inputs changed. Search again to refresh evidence.');
+  status('retrieval-status', hadOutput ? 'Inputs changed. Search again to refresh evidence.' : 'Ask a question to inspect public evidence.');
 }
 function renderEvidence(panel, chunks, mode) {
   if (!Array.isArray(chunks)) throw new Error('The server returned an unreadable evidence response.');

@@ -534,3 +534,15 @@ test('compact profile retains category cards and lets tools span the available w
   assert.equal(allNodes(cards[1]).filter(node => node.className === 'technology').length, 4);
   assert.deepEqual(env.state().profile.skills, skills);
 });
+
+test('first developer selection keeps idle messages; "changed" appears only after output existed', async () => {
+  const env = environment({ fetch: () => new Promise(() => {}) });
+  env.get('advisor-state').dataset.state = 'idle';
+  selectDeveloper(env, '8'); await env.get('developer-id').emit('input');
+  assert.equal(env.get('advisor-state').dataset.state, 'idle');
+  assert.equal(env.get('retrieval-status').dataset.i18n, 'Ask a question to inspect public evidence.');
+  env.get('advisor-state').dataset.state = 'complete'; env.get('retrieval-results').append(new Node('p'));
+  selectDeveloper(env, '9'); await env.get('developer-id').emit('input');
+  assert.equal(env.get('advisor-state').dataset.state, 'changed');
+  assert.equal(env.get('retrieval-status').dataset.i18n, 'Inputs changed. Search again to refresh evidence.');
+});
