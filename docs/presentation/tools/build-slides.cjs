@@ -181,22 +181,10 @@ add(`<section>
 {{N10}}
         </section>`);
 
-add(`<section>
+add(`<section class="demo">
           <div class="kicker">Demonstração ao vivo</div>
           <h2>Hora de ver <em>funcionando</em></h2>
-          <div class="duo">
-            <div class="col"><h3>Roteiro (Retrieval Explorer)</h3><ul>
-              <li>Perfil já ingerido: sem ingestão ao vivo</li>
-              <li><code>Quarkus multitenancy</code> em FOCUSED, depois OVERVIEW</li>
-              <li>Pergunta semântica sobre isolar dados de clientes</li>
-              <li>Opcional: Advisor como exemplo de RAG</li>
-            </ul></div>
-            <div class="col"><h3>Se algo falhar</h3><ul>
-              <li>Provedor fora do ar? Voltar ao slide de resultados e dizer que são <strong>capturados</strong></li>
-              <li>Nunca apresentar captura como execução ao vivo</li>
-            </ul></div>
-          </div>
-          <p class="demo-cta"><a class="demo-link" href="{demoUrl}" target="_blank" rel="noopener">Abrir a aplicação ↗</a><span>abre em outra aba; use “← Slides” (canto superior) para voltar aqui</span></p>
+          <p class="demo-cta"><a class="demo-link" href="{demoUrl}" target="_blank" rel="noopener">Abrir a aplicação</a></p>
 {{NDEMO}}
         </section>`);
 

@@ -1032,6 +1032,6 @@ html { color-scheme: light; }
 .flow-label { margin-top: 14px; }
 .bars .row { height: 30px; margin-top: 6px; }
 .reveal h2 + .flow-label { margin-top: 32px; }
-.demo-cta { display: flex; align-items: center; gap: 24px; margin-top: 30px; }
-.demo-link { background: var(--brand-red); color: #fff; padding: 16px 30px; border-radius: 8px; font-family: var(--font-heading); font-weight: 700; font-size: 28px; text-decoration: none; }
-.demo-cta span { font-size: 20px; color: var(--muted); }
+.demo .demo-cta { margin-top: 56px; }
+.demo-link { display: inline-block; border: 2px solid var(--accent); color: var(--accent); padding: 14px 34px; border-radius: 8px; font-family: var(--font-heading); font-weight: 600; font-size: 26px; text-decoration: none; transition: background .15s, color .15s; }
+.demo-link:hover, .demo-link:focus-visible { background: var(--accent); color: var(--base); }
