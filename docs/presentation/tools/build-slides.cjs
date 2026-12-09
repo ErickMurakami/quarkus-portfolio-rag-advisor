@@ -182,6 +182,25 @@ add(`<section>
         </section>`);
 
 add(`<section>
+          <div class="kicker">Demonstração ao vivo</div>
+          <h2>Hora de ver <em>funcionando</em></h2>
+          <div class="duo">
+            <div class="col"><h3>Roteiro (Retrieval Explorer)</h3><ul>
+              <li>Perfil já ingerido: sem ingestão ao vivo</li>
+              <li><code>Quarkus multitenancy</code> em FOCUSED, depois OVERVIEW</li>
+              <li>Pergunta semântica sobre isolar dados de clientes</li>
+              <li>Opcional: Advisor como exemplo de RAG</li>
+            </ul></div>
+            <div class="col"><h3>Se algo falhar</h3><ul>
+              <li>Provedor fora do ar? Voltar ao slide de resultados e dizer que são <strong>capturados</strong></li>
+              <li>Nunca apresentar captura como execução ao vivo</li>
+            </ul></div>
+          </div>
+          <p class="demo-cta"><a class="demo-link" href="{demoUrl}" target="_blank" rel="noopener">Abrir a aplicação ↗</a><span>abre em outra aba; use “← Slides” (canto superior) para voltar aqui</span></p>
+{{NDEMO}}
+        </section>`);
+
+add(`<section>
           <div class="kicker">Lições</div>
           <h2>Trade-offs de <em>engenharia</em></h2>
           <div class="duo">
@@ -227,7 +246,10 @@ add(`<section class="answer">
 
 let body = slides.join('\n\n        ');
 const idx = { N0: 0, N1: 1, N2: 2, N3: 3, N4: 4, N5: 5, N6: 6, N7: 7, N7b: 7, N8: 8, N9: 9, N10: 10, N11: 11, N12: 12, N13: 13 };
-body = body.replace(/\{\{(N\w+)\}\}/g, (_, k) => k === 'N7b' ? '' : noteOf(idx[k]));
+const demoNote = `          <aside class="notes">
+            Demo ao vivo (ver demo-checklist.md). Clique em "Abrir a aplicação": ela abre em outra aba, com o desenvolvedor já selecionado. Faça FOCUSED e depois OVERVIEW com "Quarkus multitenancy", e a pergunta sobre isolar dados de clientes. Ao terminar, o botão "← Slides" volta para esta tela; aperte seta para a direita. Se o Gemini estiver fora, diga que vai mostrar resultados capturados e volte ao slide de resultados. Tempo: ~5:00 (opcional).
+          </aside>`;
+body = body.replace(/\{\{(N\w+)\}\}/g, (_, k) => k === 'N7b' ? '' : k === 'NDEMO' ? demoNote : noteOf(idx[k]));
 
 const html = `<!doctype html>
 <html lang="pt-BR">

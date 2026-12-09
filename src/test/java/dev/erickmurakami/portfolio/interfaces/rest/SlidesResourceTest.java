@@ -33,6 +33,14 @@ class SlidesResourceTest {
     }
 
     @Test
+    void shouldLinkDemoSlideToTheAppAndBackToTheSlides() {
+        given().when().get("/slides").then().statusCode(200)
+                .body(containsString("href=\"/?developerId=1&amp;from=slides\""));
+        given().when().get("/").then().statusCode(200)
+                .body(containsString("id=\"back-to-slides\""), containsString("href=\"/slides#/12\""));
+    }
+
+    @Test
     void shouldServeDeckAssetsLocallyForOfflineUse() {
         for (String asset : new String[] { "deck.css", "deck.js", "vendor/reveal.js", "vendor/reveal.css",
                 "vendor/notes.js", "vendor/highlight.js" }) {

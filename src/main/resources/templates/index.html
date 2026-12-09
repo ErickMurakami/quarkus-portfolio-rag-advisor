@@ -7,7 +7,7 @@
   <link rel="icon" href="data:,">
   <title>Portfolio RAG Advisor</title>
   <script src="/js/i18n.js?v=editorial-profile-3"></script>
-  <link rel="stylesheet" href="/css/app.css?v=compact-stack-6">
+  <link rel="stylesheet" href="/css/app.css?v=final-1">
   <script src="/js/technology-logos.js?v=onboarding-2" defer></script>
   <script src="/js/app.js?v=final-1" defer></script>
   <script src="/js/setup.js?v=onboarding-2" defer></script>
@@ -24,6 +24,7 @@
       <button id="profile-refresh" class="secondary" type="button" data-i18n>Refresh</button>
     </div>
       <div class="header-actions">
+        <a id="back-to-slides" class="back-to-slides" href="/slides#/12" hidden>← Slides</a>
         <button id="language-toggle" class="secondary language-toggle" type="button" aria-label="Idioma: português. Mudar para inglês" title="Mudar para inglês"><img id="language-flag" src="/flags/brazil.svg" alt="" width="24" height="18" aria-hidden="true" draggable="false"></button>
         <button id="theme-toggle" class="secondary" type="button" aria-label="Switch to light theme" data-i18n>Light theme</button>
       </div>
@@ -59,6 +60,7 @@
   </main>
   <footer class="wrap"><span data-i18n>Built with Quarkus</span>        <div class="tags app-technologies" aria-label="Application technologies"><span>JAVA 21</span><span>QUARKUS</span><span>LANGCHAIN4J</span><span>GEMINI</span><span>GROQ</span><span>PGVECTOR</span></div></footer>
   <noscript><p class="wrap notice">Ative o JavaScript para navegar pelas abas e consultar os dados. / Enable JavaScript to use tabs and load data.</p></noscript>
+  <script>if (new URLSearchParams(location.search).get("from") === "slides") document.getElementById("back-to-slides").hidden = false;</script>
   <script>if (typeof translateUi === "function") translateUi(initialUiLanguage);</script>
 </body>
 </html>

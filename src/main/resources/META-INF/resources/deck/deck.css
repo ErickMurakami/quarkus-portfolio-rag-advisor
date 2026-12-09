@@ -1032,3 +1032,6 @@ html { color-scheme: light; }
 .flow-label { margin-top: 14px; }
 .bars .row { height: 30px; margin-top: 6px; }
 .reveal h2 + .flow-label { margin-top: 32px; }
+.demo-cta { display: flex; align-items: center; gap: 24px; margin-top: 30px; }
+.demo-link { background: var(--brand-red); color: #fff; padding: 16px 30px; border-radius: 8px; font-family: var(--font-heading); font-weight: 700; font-size: 28px; text-decoration: none; }
+.demo-cta span { font-size: 20px; color: var(--muted); }

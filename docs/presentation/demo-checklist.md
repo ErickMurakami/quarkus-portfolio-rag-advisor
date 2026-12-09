@@ -10,6 +10,7 @@ Objetivo: provar **Vector Search funcionando** (Retrieval Explorer). O Advisor �
 
 ## Slides (deck web)
 - [ ] Abrir `http://127.0.0.1:8000/slides` (mesma aplicação, sem internet: reveal.js está embutido). `N` mostra as notas na própria janela, `S` abre a visão do apresentador em outra janela, `T` alterna o tema. O slide 10 vem de `captured-retrieval.json` (captura, não execução ao vivo).
+- [ ] No slide "Hora de ver funcionando" (logo após "Onde entra o RAG"), o botão **Abrir a aplicação** abre o app em outra aba com o desenvolvedor selecionado (`slides.demo-developer-id`, padrão 1); o botão **← Slides** do app volta para esse slide.
 - [ ] Backup: `vector-search-quarkus.pptx`.
 
 ## Antes (véspera)
