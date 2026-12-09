@@ -85,7 +85,7 @@ Quatro tensões: relevância local, diversidade de fontes, quantidade de context
     title: 'Comparação prática', time: '3:00',
     objective: 'Ver FOCUSED e OVERVIEW em dados reais.',
     key: 'Mais diversidade não é mais relevância. O limiar muda o resultado.',
-    say: `Pergunta: "Quarkus multitenancy". Dados capturados em 09/12/2026, só repositórios públicos, e estão no arquivo captured-retrieval.json.
+    say: `Pergunta: "Quarkus multitenancy". Dados capturados em 09/12/2026, só repositórios públicos, e estão no arquivo src/main/resources/slides/captured-retrieval.json.
 FOCUSED: 8 trechos, todos do mesmo repositório, similaridade de 0,743 a 0,708.
 OVERVIEW: também 8, mas de 4 repositórios, 2 de cada. Os dois primeiros são os mesmos, depois entram trechos com 0,69 a 0,66. Repara que um deles é uma seção "Related Guides" de um README gerado. Está perto no espaço vetorial, mas é pouco útil. Esse é o exemplo do slide 6: similaridade não é relevância.
 Embaixo: com "Qual é a experiência com Docker e deploy?", o FOCUSED traz 8 trechos entre 0,629 e 0,687, e o OVERVIEW devolve só 1, porque o corte de 0,65 elimina o resto. É por isso que limiar precisa de calibração.

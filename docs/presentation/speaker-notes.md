@@ -4,6 +4,8 @@ Java Noroeste · 14/12/2026 · Erick Murakami
 
 Versão principal: ~22 minutos de fala (soma dos tempos abaixo) + demo opcional de ~5 minutos (ver `demo-checklist.md`).
 
+**Deck web:** `http://127.0.0.1:8000/slides` (Qute + reveal.js; teclas: `N` notas, `T` tema, `S` visão do apresentador, `F` tela cheia). Ele tem 15 telas: o slide 8 aqui corresponde a duas telas (diagrama e código). O PPTX é o backup.
+
 **Versão curta (~15 min):** resuma os slides 3, 7 e 12 em uma frase cada, pule a segunda metade do slide 6 e use apenas os dados capturados no slide 10, sem demo.
 
 ## Slide 1 — Abertura (0:30)
@@ -158,7 +160,7 @@ Quatro tensões: relevância local, diversidade de fontes, quantidade de context
 
 **Explicação sugerida:**
 
-Pergunta: "Quarkus multitenancy". Dados capturados em 09/12/2026, só repositórios públicos, e estão no arquivo captured-retrieval.json.
+Pergunta: "Quarkus multitenancy". Dados capturados em 09/12/2026, só repositórios públicos, e estão no arquivo src/main/resources/slides/captured-retrieval.json.
 
 FOCUSED: 8 trechos, todos do mesmo repositório, similaridade de 0,743 a 0,708.
 

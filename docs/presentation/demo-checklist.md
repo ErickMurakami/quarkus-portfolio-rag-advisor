@@ -8,6 +8,10 @@ Objetivo: provar **Vector Search funcionando** (Retrieval Explorer). O Advisor �
 - O banco local do autor (dev ID 1) tem chunks privados. **Não demonstre o Advisor com esse ID em tela projetada.** Use um perfil só com repositórios públicos, ou pule o Advisor.
 - Não abra `.env`, o terminal com variáveis, nem os logs do Quarkus em tela.
 
+## Slides (deck web)
+- [ ] Abrir `http://127.0.0.1:8000/slides` (mesma aplicação, sem internet: reveal.js está embutido). `N` mostra as notas na própria janela, `S` abre a visão do apresentador em outra janela, `T` alterna o tema. O slide 10 vem de `captured-retrieval.json` (captura, não execução ao vivo).
+- [ ] Backup: `vector-search-quarkus.pptx`.
+
 ## Antes (véspera)
 - [ ] `java -version` → JDK 21+ (a build usa `maven.compiler.release=21`; testado aqui com Temurin 25).
 - [ ] `./mvnw clean verify` verde (o teste de pgvector usa Testcontainers: precisa de Docker/Podman; sem ele os testes são *skipped*).
@@ -17,7 +21,7 @@ Objetivo: provar **Vector Search funcionando** (Retrieval Explorer). O Advisor �
 - [ ] Subir: `set -a; . ./.env; set +a; ./mvnw quarkus:dev -Dquarkus.http.host=127.0.0.1` (a API só responde em modo dev e em localhost).
 - [ ] Verificar a API: `curl -s -X POST 'http://127.0.0.1:8000/api/v1/developers/1/retrieval?mode=FOCUSED' -H 'Content-Type: application/json' -d '{"question":"Quarkus multitenancy"}'`
 
-## Valores esperados (captura de 09/12/2026, ver `captured-retrieval.json`)
+## Valores esperados (captura de 09/12/2026, ver `src/main/resources/slides/captured-retrieval.json`)
 | Pergunta | FOCUSED | OVERVIEW |
 |---|---|---|
 | Quarkus multitenancy | 8 trechos, 1 repositório, 0,743 → 0,708 | 8 trechos, 4 repositórios (2 cada), 0,743 → 0,663 |
@@ -44,7 +48,7 @@ Se você reingerir, os números mudam: recapture e atualize o slide 10.
 - [ ] Groq só para o Advisor. Atenção: no plano usado nos testes, o limite era 8000 tokens/min para `openai/gpt-oss-20b`, e o Advisor com Tool Calling já falhou com 500 por rate limit. Não dependa dele.
 
 ## Plano B (transparente)
-Se o Gemini ou a rede falhar: dizer "o provedor está indisponível, vou mostrar resultados **capturados**" e usar o slide 10, `captured-retrieval.json` e as capturas em `screenshots/` (`retrieval-focused-multitenancy.png`, `retrieval-overview-multitenancy.png`, geradas em 09/12/2026 na aplicação real). Nunca apresentar captura como execução ao vivo.
+Se o Gemini ou a rede falhar: dizer "o provedor está indisponível, vou mostrar resultados **capturados**" e usar o slide 10, `src/main/resources/slides/captured-retrieval.json` e as capturas em `screenshots/` (`retrieval-focused-multitenancy.png`, `retrieval-overview-multitenancy.png`, geradas em 09/12/2026 na aplicação real). Nunca apresentar captura como execução ao vivo.
 Se o Groq falhar: pular o Advisor; a demo continua válida (é só Vector Search).
 
 ## Privacidade (conferir antes de projetar)

@@ -32,4 +32,4 @@ Links para documentação primária. Eles foram escolhidos por serem as fontes o
 | 8 | `EmbeddingModel` em Java | LangChain4j docs |
 | 11 | RAG | Lewis et al. 2020 |
 
-Todos os números do slide 10 vêm de `captured-retrieval.json` (captura real do projeto), não de referências externas.
+Todos os números do slide 10 vêm de `src/main/resources/slides/captured-retrieval.json` (captura real do projeto), não de referências externas.

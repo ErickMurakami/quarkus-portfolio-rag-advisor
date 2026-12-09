@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const PptxGenJS = require('pptxgenjs');
 const notes = require('./notes.cjs');
-const captured = require('../captured-retrieval.json');
+const captured = require('../../../src/main/resources/slides/captured-retrieval.json');
 
 const OUT = path.resolve(__dirname, '..');
 const C = { bg: '0B1220', panel: '131C2E', line: '2A3A56', text: 'F1F5F9', muted: 'A8B5C9', blue: '60A5FA', blue2: '2563EB', teal: '2DD4BF', amber: 'FBBF24', purple: 'A78BFA', red: 'F87171' };
@@ -296,7 +296,7 @@ repository.replaceDocument(devId, sourceReference, chunks);`, 0.6, 4.1, 12.15, 1
 }
 
 // speaker-notes.md
-let md = `# Notas do apresentador — Vector Search com Quarkus\n\nJava Noroeste · 14/12/2026 · Erick Murakami\n\nVersão principal: ~22 minutos de fala (soma dos tempos abaixo) + demo opcional de ~5 minutos (ver \`demo-checklist.md\`).\n\n**Versão curta (~15 min):** resuma os slides 3, 7 e 12 em uma frase cada, pule a segunda metade do slide 6 e use apenas os dados capturados no slide 10, sem demo.\n\n`;
+let md = `# Notas do apresentador — Vector Search com Quarkus\n\nJava Noroeste · 14/12/2026 · Erick Murakami\n\nVersão principal: ~22 minutos de fala (soma dos tempos abaixo) + demo opcional de ~5 minutos (ver \`demo-checklist.md\`).\n\n**Deck web:** \`http://127.0.0.1:8000/slides\` (Qute + reveal.js; teclas: \`N\` notas, \`T\` tema, \`S\` visão do apresentador, \`F\` tela cheia). Ele tem 15 telas: o slide 8 aqui corresponde a duas telas (diagrama e código). O PPTX é o backup.\n\n**Versão curta (~15 min):** resuma os slides 3, 7 e 12 em uma frase cada, pule a segunda metade do slide 6 e use apenas os dados capturados no slide 10, sem demo.\n\n`;
 notes.forEach((nt, i) => {
   md += `## Slide ${i + 1} — ${nt.title} (${nt.time})\n\n**Objetivo de aprendizagem:** ${nt.objective}\n\n**Mensagem-chave:** ${nt.key}\n\n**Explicação sugerida:**\n\n${nt.say.split('\n').map(l => l.trim()).join('\n\n')}\n\n**Transição:** ${nt.next}\n\n`;
   if (nt.deeper) md += `### Notas técnicas para perguntas\n\n${nt.deeper}\n\n`;
