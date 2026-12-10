@@ -22,7 +22,7 @@ class PortfolioPageResourceTest {
                 .body(containsString("PORTFOLIO"), containsString("id=\"developer-id\""),
                         containsString("Declared skills"), containsString("id=\"retrieval-form\""),
                         containsString("role=\"tablist\""), containsString("id=\"language-toggle\""),
-                        containsString("id=\"selected-developer\""),
+                        containsString("id=\"selected-developer\""), containsString("For analysis and recommendations, use Portfolio Advisor."),
                         containsString("Advisor is unavailable in this environment"),
                         not(containsString("id=\"advisor-form\"")), not(containsString("{#")));
     }

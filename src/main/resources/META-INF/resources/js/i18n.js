@@ -50,11 +50,7 @@ const portuguese = {
   'The complete analysis is enabled only in the local Quarkus development profile. Retrieval Explorer below uses public sources.': 'A análise completa está habilitada apenas no perfil local de desenvolvimento do Quarkus. O explorador de evidências utiliza fontes públicas.',
   'What evidence are you looking for?': 'Quais evidências você procura?',
   'How do these repositories use testing and database migrations?': 'Como esses repositórios utilizam testes e migrações de banco de dados?',
-  'Uses the selected developer ID. Searches indexed public documents only; no model-generated answer.': 'Utiliza o ID selecionado. Busca somente documentos públicos indexados, sem resposta gerada por IA.',
   'Retrieval mode': 'Modo de busca', 'Search Evidence': 'Buscar evidências', 'Compare both modes': 'Comparar os dois modos',
-  'FOCUSED returns up to 8 chunks ranked by similarity, without a minimum similarity threshold.': 'FOCUSED retorna até 8 trechos ordenados por similaridade, sem limite mínimo de similaridade.',
-  'OVERVIEW returns up to 8 chunks, at most 2 per source, with cosine similarity ≥ 0.65.': 'OVERVIEW retorna até 8 trechos, no máximo 2 por fonte, com similaridade cosseno ≥ 0,65.',
-  'Cosine similarity is a ranking measure, not a percentage of certainty. Compare modes with the same question and developer.': 'A similaridade cosseno é uma medida de ordenação, não uma porcentagem de certeza. Compare os modos com a mesma pergunta e o mesmo desenvolvedor.',
   'Ask a question to inspect public evidence.': 'Faça uma pergunta para explorar evidências públicas.',
   'Enter a positive developer ID within the supported range.': 'Informe um ID positivo de desenvolvedor dentro do intervalo permitido.',
   'Unable to reach the server. Check the connection and try again.': 'Não foi possível acessar o servidor. Verifique a conexão e tente novamente.',
@@ -82,11 +78,17 @@ const portuguese = {
   'The server returned an unreadable evidence response.': 'O servidor retornou uma resposta de evidências ilegível.',
   'No public evidence met the OVERVIEW similarity threshold (0.65). The developer may also have no indexed public documents.': 'Nenhuma evidência pública atingiu o limite de similaridade do OVERVIEW (0,65). O desenvolvedor também pode não ter documentos públicos indexados.',
   'No public evidence was found. This developer may have no indexed public documents.': 'Nenhuma evidência pública encontrada. Este desenvolvedor pode não ter documentos públicos indexados.',
-  'Evidence chunk': 'Trecho de evidência', 'Search timed out. Please try again.': 'A busca excedeu o tempo limite. Tente novamente.',
+  'Search timed out. Please try again.': 'A busca excedeu o tempo limite. Tente novamente.',
   'Some evidence searches could not complete. Review the message for each mode.': 'Algumas buscas não foram concluídas. Confira a mensagem de cada modo.',
   'HIGH': 'ALTA', 'MEDIUM': 'MÉDIA', 'LOW': 'BAIXA'
 };
 Object.assign(portuguese, {
+  'Find repository excerpts related to your question. For analysis and recommendations, use Portfolio Advisor.': 'Encontre trechos relacionados à sua pergunta. Para receber uma análise ou recomendações, utilize a aba Análise do portfólio.',
+  'FOCUSED: up to 8 closest excerpts, no minimum threshold.': 'FOCUSED: até 8 trechos mais próximos, sem limiar mínimo.',
+  'OVERVIEW: up to 8 excerpts, at most 2 per source, similarity ≥ 0.65.': 'OVERVIEW: até 8 trechos, no máximo 2 por fonte, com similaridade ≥ 0,65.',
+  'Similarity ranks excerpts; it is not certainty.': 'A similaridade ordena os trechos; não é certeza.',
+  'View full excerpt': 'Ver trecho completo', 'Collapse excerpt': 'Recolher trecho',
+  'Document reference': 'Referência do documento',
   'Data and privacy': 'Dados e privacidade', 'Quick questions': 'Perguntas sugeridas',
   'Ready to analyze': 'Pronto para analisar', 'Developer selection changed': 'Desenvolvedor alterado',
   'Analyzing evidence': 'Analisando evidências', 'Analysis ready': 'Análise disponível',
@@ -135,7 +137,8 @@ Object.assign(portuguese, {
 function translated(text, language) {
   if (language !== 'pt') return text;
   if (portuguese[text]) return portuguese[text];
-  return text.replace(/^Cosine similarity (.+)$/, 'Similaridade cosseno $1')
+  return text.replace(/^Excerpt (\d+) of (\d+)$/, 'Trecho $1 de $2')
+    .replace(/^Cosine similarity (.+)$/, 'Similaridade cosseno $1')
     .replace(/^(\d+) chunks · (\d+) distinct repositories$/, '$1 trechos · $2 repositórios distintos')
     .replace(/^Searching public evidence for developer (.+)…$/, 'Buscando evidências públicas para o desenvolvedor $1…')
     .replace(/^Search complete · developer (.+) · public sources only$/, 'Busca concluída · desenvolvedor $1 · somente fontes públicas');

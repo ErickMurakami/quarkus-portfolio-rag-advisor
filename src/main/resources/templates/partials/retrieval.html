@@ -4,7 +4,7 @@
       <section class="workspace-card">
         <label for="retrieval-question" data-i18n>What evidence are you looking for?</label>
         <textarea id="retrieval-question" name="question" required aria-describedby="retrieval-help" data-i18n-placeholder placeholder="How do these repositories use testing and database migrations?"></textarea>
-        <p id="retrieval-help" class="note" data-i18n>Uses the selected developer ID. Searches indexed public documents only; no model-generated answer.</p>
+        <p id="retrieval-help" class="note" data-i18n>Find repository excerpts related to your question. For analysis and recommendations, use Portfolio Advisor.</p>
       </section>
       <section class="workspace-card">
         <fieldset class="mode-picker">
@@ -13,9 +13,9 @@
           <label><input type="radio" name="mode" value="OVERVIEW"> OVERVIEW</label>
         </fieldset>
         <div class="mode-notes">
-          <p data-i18n>FOCUSED returns up to 8 chunks ranked by similarity, without a minimum similarity threshold.</p>
-          <p data-i18n>OVERVIEW returns up to 8 chunks, at most 2 per source, with cosine similarity ≥ 0.65.</p>
-          <p class="note" data-i18n>Cosine similarity is a ranking measure, not a percentage of certainty. Compare modes with the same question and developer.</p>
+          <p id="mode-description-focused" data-i18n>FOCUSED: up to 8 closest excerpts, no minimum threshold.</p>
+          <p id="mode-description-overview" data-i18n>OVERVIEW: up to 8 excerpts, at most 2 per source, similarity ≥ 0.65.</p>
+          <p class="note" data-i18n>Similarity ranks excerpts; it is not certainty.</p>
         </div>
       </section>
       <div class="workspace-card actions">

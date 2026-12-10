@@ -88,6 +88,7 @@ function environment({ local = true, language = 'en', url = 'http://localhost/',
     logo: name => vm.runInContext(`technologyLogo(${JSON.stringify(name)})`, context),
     state: () => JSON.parse(vm.runInContext('JSON.stringify(appState)', context)),
     get: id => nodes.get(id),
+    translate: (text, language) => vm.runInContext(`translated(${JSON.stringify(text)}, ${JSON.stringify(language)})`, context),
     runTimer: async delay => {
       for (const [id, timer] of [...timers]) if (timer.delay === delay) { timers.delete(id); await timer.fn(); }
     },
@@ -214,6 +215,79 @@ test('comparison sends identical inputs and renders independent modes and counts
   assert.equal(env.calls[0][1].body, env.calls[1][1].body);
   assert.match(env.get('retrieval-results').textContent, /2 chunks · 1 distinct repositories/);
   assert.match(env.get('retrieval-results').textContent, /<script>synthetic<\/script>/);
+});
+
+const longChunk = '<img src=x onerror=alert(1)>\n' + 'linha de README com bastante conteúdo '.repeat(20);
+const sampleChunks = [
+  { repo: 'alpha', sourceReference: 'https://github.com/o/alpha', similarity: 0.677, content: longChunk },
+  { repo: 'beta', sourceReference: 'https://github.com/o/beta', similarity: 0.61, content: 'curto' }
+];
+const cards = env => allNodes(env.get('retrieval-results')).filter(n => n.classes?.has?.('x') || String(n.className).includes('result-entry'));
+const toggles = env => allNodes(env.get('retrieval-results')).filter(n => String(n.className).includes('result-toggle'));
+const contents = env => allNodes(env.get('retrieval-results')).filter(n => String(n.className).includes('result-content'));
+
+test('long excerpts start collapsed, expand and collapse individually, text unchanged', async () => {
+  const env = environment({ fetch: async () => response(sampleChunks) });
+  selectDeveloper(env); env.get('retrieval-question').value = 'Q';
+  await submit(env, 'retrieval-form', 'search');
+  const [button] = toggles(env);
+  assert.equal(toggles(env).length, 1, 'short excerpt gets no toggle');
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(button.textContent, 'View full excerpt');
+  const [body] = contents(env);
+  assert.equal(button.getAttribute('aria-controls'), body.id);
+  assert.ok(body.classes.has('is-collapsed'));
+  assert.equal(body.textContent, longChunk);
+  await button.emit('click');
+  assert.equal(button.getAttribute('aria-expanded'), 'true');
+  assert.equal(button.textContent, 'Collapse excerpt');
+  assert.ok(!body.classes.has('is-collapsed'));
+  assert.equal(body.textContent, longChunk);
+  await button.emit('click');
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.ok(body.classes.has('is-collapsed'));
+});
+
+test('excerpt index, cosine similarity wording and no confidence labels', async () => {
+  const env = environment({ fetch: async () => response(sampleChunks) });
+  selectDeveloper(env); env.get('retrieval-question').value = 'Q';
+  await submit(env, 'retrieval-form', 'search');
+  const text = env.get('retrieval-results').textContent;
+  assert.match(text, /Excerpt 1 of 2/);
+  assert.match(text, /Excerpt 2 of 2/);
+  assert.match(text, /Cosine similarity 0\.677/);
+  assert.doesNotMatch(text, /%|confidence/i);
+});
+
+test('comparison keeps modes in separate panels with their own counts and expansion state', async () => {
+  const env = environment({ fetch: async url => response(url.endsWith('FOCUSED') ? sampleChunks : [sampleChunks[0]]) });
+  selectDeveloper(env); env.get('retrieval-question').value = 'Same';
+  await submit(env, 'retrieval-form', 'compare');
+  const [focused, overview] = env.get('retrieval-results').children;
+  assert.match(focused.textContent, /FOCUSED/); assert.match(focused.textContent, /2 chunks · 2 distinct/);
+  assert.match(overview.textContent, /OVERVIEW/); assert.match(overview.textContent, /1 chunks · 1 distinct/);
+  const [first, second] = toggles(env);
+  assert.notEqual(first.getAttribute('aria-controls'), second.getAttribute('aria-controls'));
+  await first.emit('click');
+  assert.equal(first.getAttribute('aria-expanded'), 'true');
+  assert.equal(second.getAttribute('aria-expanded'), 'false');
+});
+
+test('Portuguese translations for excerpt controls and mode help', async () => {
+  const env = environment({ language: 'pt', fetch: async () => response(sampleChunks) });
+  selectDeveloper(env); env.get('retrieval-question').value = 'Q';
+  await submit(env, 'retrieval-form', 'search');
+  const [button] = toggles(env);
+  assert.equal(button.textContent, 'Ver trecho completo');
+  await button.emit('click');
+  assert.equal(button.textContent, 'Recolher trecho');
+  assert.match(env.get('retrieval-results').textContent, /Trecho 1 de 2/);
+  assert.match(env.get('retrieval-results').textContent, /Similaridade cosseno 0\.677/);
+  const template = readFileSync(path.join(root, 'templates/partials/retrieval.html'), 'utf8');
+  const key = id => template.match(new RegExp(`id="${id}"[^>]*>([^<]+)<`))[1];
+  assert.equal(env.translate(key('mode-description-focused'), 'pt'), 'FOCUSED: até 8 trechos mais próximos, sem limiar mínimo.');
+  assert.equal(env.translate(key('mode-description-overview'), 'pt'), 'OVERVIEW: até 8 trechos, no máximo 2 por fonte, com similaridade ≥ 0,65.');
+  assert.match(env.translate(key('retrieval-help'), 'pt'), /utilize a aba Análise do portfólio/);
 });
 
 test('empty FOCUSED does not imply a cutoff; empty OVERVIEW explains the actual threshold', async () => {

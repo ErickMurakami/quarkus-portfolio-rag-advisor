@@ -418,3 +418,24 @@ progress { width: 100%; height: .65rem; accent-color: var(--primary); }
 .back-to-slides { display: inline-flex; align-items: center; min-height: 36px; padding: 0 .9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; }
 .back-to-slides[hidden] { display: none; }
 .back-to-slides:hover { border-color: var(--accent); }
+
+/* Evidence Explorer: compact question field, scannable result cards, progressive excerpts. */
+#retrieval-question { min-height: 5.5rem; height: auto; field-sizing: content; max-height: 14rem; padding: .7rem .9rem; resize: vertical; }
+#retrieval .card-stack { gap: 1rem; }
+#retrieval .workspace-card .note { margin: .6rem 0 0; }
+#retrieval .mode-notes { display: grid; gap: .35rem; }
+#retrieval .mode-notes p { margin: 0; }
+.evidence-panel { display: grid; gap: .75rem; align-content: start; }
+.evidence-panel > * { margin: 0; }
+.evidence-panel .result-entry { display: grid; gap: .6rem; padding: .9rem 1rem; border: 1px solid var(--border); }
+.result-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: baseline; }
+.result-head .result-repo { margin: 0; font: 600 1rem/1.4 var(--heading); text-transform: none; letter-spacing: 0; color: var(--text); overflow-wrap: anywhere; }
+.result-head .similarity { white-space: nowrap; }
+.result-head .result-reference { grid-column: 1 / -1; margin: .15rem 0 0; font: .75rem/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; word-break: break-all; }
+.result-reference-label { margin-right: .5rem; text-transform: uppercase; letter-spacing: .05em; }
+.evidence-panel .result-content { margin: 0; font: .8125rem/1.65 var(--mono); max-width: 100%; overflow-wrap: anywhere; }
+.evidence-panel .result-content.is-collapsed { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.result-foot { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.result-index { color: var(--muted); font: .8125rem/1.6 var(--mono); }
+.result-toggle { padding: .3rem .7rem; font-size: .875rem; color: var(--accent); }
+@media (max-width: 700px) { .result-head { grid-template-columns: 1fr; } }

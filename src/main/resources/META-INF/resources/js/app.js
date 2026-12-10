@@ -339,15 +339,39 @@ function renderEvidence(panel, chunks, mode) {
   }
   const repositories = new Set(chunks.map(chunk => chunk.sourceReference));
   panel.append(uiElement('p', `${chunks.length} chunks · ${repositories.size} distinct repositories`, 'note'));
-  chunks.forEach(chunk => {
+  chunks.forEach((chunk, index) => {
     const card = element('article', null, 'result-entry workspace-card');
-    const heading = element('h3');
+    const head = element('header', null, 'result-head');
+    const heading = element('h4', null, 'result-repo');
     heading.append(sourceLink(chunk.repo, chunk.sourceReference));
-    card.append(heading, uiElement('span', similarity(chunk.similarity), 'similarity'));
-    const details = element('details');
-    details.open = true;
-    details.append(uiElement('summary', 'Evidence chunk'), element('p', chunk.content, 'prose'));
-    card.append(details);
+    head.append(heading, uiElement('span', similarity(chunk.similarity), 'similarity'));
+    if (chunk.sourceReference) {
+      const reference = element('p', null, 'result-reference');
+      reference.append(uiElement('span', 'Document reference', 'result-reference-label'), element('span', chunk.sourceReference, 'result-reference-value'));
+      head.append(reference);
+    }
+    // The full, unmodified text always stays in the DOM; CSS clamps the preview.
+    const content = element('p', chunk.content, 'prose result-content');
+    const id = `evidence-${mode.toLowerCase()}-${index + 1}`;
+    content.id = id;
+    const foot = element('footer', null, 'result-foot');
+    foot.append(uiElement('span', `Excerpt ${index + 1} of ${chunks.length}`, 'result-index'));
+    const text = String(chunk.content ?? '');
+    if (text.length > 280 || text.split('\n').length > 4) {
+      content.classList.toggle('is-collapsed', true);
+      const toggle = uiElement('button', 'View full excerpt', 'secondary result-toggle');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', id);
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(expanded));
+        content.classList.toggle('is-collapsed', !expanded);
+        setText(toggle, expanded ? 'Collapse excerpt' : 'View full excerpt');
+      });
+      foot.append(toggle);
+    }
+    card.append(head, content, foot);
     panel.append(card);
   });
 }
