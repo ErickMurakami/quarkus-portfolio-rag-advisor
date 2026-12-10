@@ -120,6 +120,7 @@ public class DocumentChunkRepository implements PanacheRepository<DocumentChunk>
                     id, content, source_reference,
                     access_scope, similarity
                 FROM scored
+                WHERE similarity >= 0.68
                 ORDER BY similarity DESC, id
                 LIMIT ?
                 """;
@@ -139,7 +140,7 @@ public class DocumentChunkRepository implements PanacheRepository<DocumentChunk>
                     access_scope, similarity
                 FROM ranked
                 WHERE repository_rank <= 2
-                AND similarity >= 0.65
+                AND similarity >= 0.68
                 ORDER BY similarity DESC, id
                 LIMIT ?
                 """;
