@@ -36,6 +36,10 @@ public class DocumentChunkingService {
             }
 
             for (String content : splitSection(section.strip())) {
+
+                if (!hasUsefulContent(content))
+                    continue;
+
                 chunks.add(new DocumentChunk(
                         devId,
                         content,
@@ -90,5 +94,18 @@ public class DocumentChunkingService {
         }
         return end;
 
+    }
+
+    private boolean hasUsefulContent(String content) {
+        if (content == null || content.trim().isEmpty()) {
+            return false;
+        }
+
+        String withoutHeadings = content
+                .replaceAll("(?m)^#{1,6}\\s+.*$", "")
+                .replaceAll("(?m)^\\s*[-*_]{3,}\\s*$", "")
+                .trim();
+
+        return !withoutHeadings.isBlank();
     }
 }
