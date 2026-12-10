@@ -128,7 +128,7 @@ const code = (s, t, x, y, w, h, size = 14) => { card(s, x, y, w, h, { fill: '0A0
   const mini = (x, t, d) => { card(s, x, 3.75, 3.9, 1.5); txt(s, t, x + 0.2, 3.9, 3.5, 0.4, { bold: true, color: C.blue, fontSize: 20 }); txt(s, d, x + 0.2, 4.4, 3.5, 0.8, { fontSize: 16 }); };
   mini(0.6, 'Ranking', 'Ordenar por similaridade, da maior para a menor.');
   mini(4.7, 'Top-K', 'Ficar com os K primeiros. No projeto, K = 8.');
-  mini(8.8, 'Limiar', 'Corte mínimo. No projeto, 0,65, só no modo OVERVIEW.');
+  mini(8.8, 'Limiar', 'Corte mínimo. No projeto, 0,68, nos dois modos (FOCUSED e OVERVIEW).');
   card(s, 0.6, 5.5, 12.15, 1.2, { line: C.amber });
   txt(s, [{ text: 'Similaridade ≠ confiança ≠ verdade. ', options: { bold: true, color: C.amber } }, { text: '0,74 não é “74% de certeza”: é um número para ordenar resultados.', options: {} }], 0.85, 5.7, 11.6, 0.9, { fontSize: 22, valign: 'middle' });
 }
@@ -190,8 +190,8 @@ repository.replaceDocument(devId, sourceReference, chunks);`, 0.6, 4.1, 12.15, 1
     txt(s, name, x + 0.25, 1.8, 5.4, 0.5, { fontFace: M, fontSize: 24, bold: true, color });
     txt(s, lines.map((l, i) => ({ text: l, options: { bullet: true, breakLine: i < lines.length - 1 } })), x + 0.25, 2.45, 5.5, 2.7, { fontSize: 18, paraSpaceAfter: 8 });
   };
-  col(0.6, 'FOCUSED', C.blue, ['Top 8 por similaridade', 'Sem limiar mínimo', 'Um repositório pode ocupar todas as vagas', 'Sempre devolve até 8']);
-  col(6.8, 'OVERVIEW', C.teal, ['Até 8, no máximo 2 por fonte (ROW_NUMBER por source_reference)', 'Similaridade ≥ 0,65', 'Mais diversidade de fontes', 'Pode devolver poucos ou nenhum']);
+  col(0.6, 'FOCUSED', C.blue, ['Top 8 por similaridade', 'Similaridade ≥ 0,68', 'Um repositório pode ocupar todas as vagas', 'Sempre devolve até 8']);
+  col(6.8, 'OVERVIEW', C.teal, ['Até 8, no máximo 2 por fonte (ROW_NUMBER por source_reference)', 'Similaridade ≥ 0,68', 'Mais diversidade de fontes', 'Pode devolver poucos ou nenhum']);
   const chips = ['Relevância local', 'Diversidade de fontes', 'Quantidade de contexto', 'Limiar'];
   chips.forEach((c, i) => { const x = 0.6 + i * 3.07; card(s, x, 5.55, 2.9, 0.8); txt(s, c, x, 5.55, 2.9, 0.8, { fontSize: 18, align: 'center', valign: 'middle', bold: true }); });
   txt(s, 'Quatro tensões que você decide', 0.6, 6.45, 12, 0.4, { fontSize: 15, color: C.muted });
@@ -217,8 +217,8 @@ repository.replaceDocument(devId, sourceReference, chunks);`, 0.6, 4.1, 12.15, 1
   const legend = Object.entries(colorOf);
   legend.forEach(([name, col], i) => { s.addShape(pptx.ShapeType.rect, { x: 0.6 + i * 3.05, y: 6.1, w: 0.22, h: 0.22, fill: { color: col }, line: { color: col } }); txt(s, name, 0.9 + i * 3.05, 6.03, 2.7, 0.35, { fontSize: 13, color: C.muted, valign: 'middle' }); });
   const d = captured.queries['Qual é a experiência com Docker e deploy?'];
-  txt(s, `Limiar na prática: “Qual é a experiência com Docker e deploy?” → FOCUSED ${d.FOCUSED.length} trechos (${(Math.round(d.FOCUSED.at(-1).similarity * 1000) / 1000).toFixed(3).replace('.', ',')}–${d.FOCUSED[0].similarity.toFixed(3).replace('.', ',')}); OVERVIEW ${d.OVERVIEW.length} trecho.`, 0.6, 6.45, 12.1, 0.35, { fontSize: 14, color: C.text });
-  s.addText('Captura real de 09/12/2026 · só repositórios públicos · barras = similaridade cosseno', { x: 0.6, y: 6.75, w: 10, h: 0.25, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
+  txt(s, `Limiar na prática: “Qual é a experiência com Docker e deploy?” → FOCUSED ${d.FOCUSED.length} trecho (${d.FOCUSED[0].similarity.toFixed(3).replace('.', ',')}); OVERVIEW ${d.OVERVIEW.length} trecho; os demais ficaram abaixo de 0,68.`, 0.6, 6.45, 12.1, 0.35, { fontSize: 14, color: C.text });
+  s.addText('Captura real de 09/12/2026, com o limiar atual · só repositórios públicos · barras = similaridade cosseno', { x: 0.6, y: 6.75, w: 10, h: 0.25, fontFace: F, fontSize: 11, color: C.muted, margin: 0 });
 }
 
 // 11 — RAG

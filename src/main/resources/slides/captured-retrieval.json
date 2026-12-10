@@ -2,7 +2,7 @@
  "capturedAt": "2026-12-09",
  "developerId": 1,
  "scope": "PUBLIC only",
- "note": "Live results from the speaker's own public READMEs (Gemini gemini-embedding-001, 1024 dims, pgvector). Excerpts truncated.",
+ "note": "Live results from the speaker's own public READMEs (Gemini gemini-embedding-001, 1024 dims, pgvector). Excerpts truncated. Captured on 2026-12-09 under a 0.65 OVERVIEW cutoff; hits below the current 0.68 cutoff (both modes) were removed, which is exactly what the current code returns because results are ordered by similarity.",
  "queries": {
   "Quarkus multitenancy": {
    "FOCUSED": [
@@ -73,36 +73,6 @@
      "sourceReference": "https://github.com/ErickMurakami/quarkus-portfolio-rag-advisor/blob/main/README.md",
      "similarity": 0.6927,
      "excerpt": "## Related Guides  - Qute ([guide](https://quarkus.io/guides/qute)): Offer templating support for web, email, etc in a b"
-    },
-    {
-     "repo": "dynamo-fitness-core",
-     "sourceReference": "https://github.com/ErickMurakami/dynamo-fitness-core/blob/main/README.md",
-     "similarity": 0.6757,
-     "excerpt": "### SmallRye Health  Monitor your application's health using SmallRye Health  [Related guide section...](https://quarkus"
-    },
-    {
-     "repo": "Econolyze",
-     "sourceReference": "https://github.com/ErickMurakami/Econolyze/blob/main/README.md",
-     "similarity": 0.6748,
-     "excerpt": "## Technology and architecture  All backend services target **Java 21**. Auth, financial, and gateway use **Quarkus 3.32"
-    },
-    {
-     "repo": "quarkus-portfolio-rag-advisor",
-     "sourceReference": "https://github.com/ErickMurakami/quarkus-portfolio-rag-advisor/blob/main/README.md",
-     "similarity": 0.6718,
-     "excerpt": "## Packaging and running the application  The application can be packaged using:  ```shell script ./mvnw package ```  It"
-    },
-    {
-     "repo": "dynamo-fitness-core",
-     "sourceReference": "https://github.com/ErickMurakami/dynamo-fitness-core/blob/main/README.md",
-     "similarity": 0.6701,
-     "excerpt": "# liftsync  This project uses Quarkus, the Supersonic Subatomic Java Framework.  If you want to learn more about Quarkus"
-    },
-    {
-     "repo": "Econolyze",
-     "sourceReference": "https://github.com/ErickMurakami/Econolyze/blob/main/README.md",
-     "similarity": 0.6627,
-     "excerpt": "# Econolyze  Português: [README_pt.md](README_pt.md)  ![Econolyze — personal finance backend](docs/images/econolyze.svg)"
     }
    ]
   },
@@ -137,24 +107,6 @@
      "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
      "similarity": 0.6855,
      "excerpt": "## How it works  1. Anonymous `POST /auth/login` requests resolve to `public`, allowing login to query the shared `publi"
-    },
-    {
-     "repo": "quarkus-schema-per-tenant",
-     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
-     "similarity": 0.678,
-     "excerpt": "## Out of scope  Production-grade authentication, password hashing, refresh tokens, rate limiting, automatic tenant prov"
-    },
-    {
-     "repo": "quarkus-schema-per-tenant",
-     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
-     "similarity": 0.6744,
-     "excerpt": "## When to choose each approach  Choose **shared schema** when tenants share a data model and simpler migrations, provis"
-    },
-    {
-     "repo": "quarkus-schema-per-tenant",
-     "sourceReference": "https://github.com/ErickMurakami/quarkus-schema-per-tenant/blob/main/README.md",
-     "similarity": 0.6679,
-     "excerpt": "# Quarkus Schema-per-Tenant  [English](README.md) | [Português](README.pt-BR.md)  A small REST API demonstrating schema-"
     }
    ],
    "OVERVIEW": [
@@ -179,48 +131,6 @@
      "sourceReference": "https://github.com/ErickMurakami/logistic-ui/blob/main/README.md",
      "similarity": 0.6873,
      "excerpt": "### Desenvolvimento  ```bash npm install npm run dev ```  A aplicação ficará disponível em: http://localhost:5173 Produç"
-    },
-    {
-     "repo": "Econolyze",
-     "sourceReference": "https://github.com/ErickMurakami/Econolyze/blob/main/README.md",
-     "similarity": 0.6409,
-     "excerpt": "## Continuous integration and deployment  [Validate backend](.github/workflows/validate-backend.yml) runs on pushes and "
-    },
-    {
-     "repo": "CRUD_Using_Asp.net_and_React",
-     "sourceReference": "https://github.com/ErickMurakami/CRUD_Using_Asp.net_and_React/blob/main/README.md",
-     "similarity": 0.6402,
-     "excerpt": "## Tecnologias Utilizadas"
-    },
-    {
-     "repo": "OngSystemBeta",
-     "sourceReference": "https://github.com/ErickMurakami/OngSystemBeta/blob/main/README.md",
-     "similarity": 0.6402,
-     "excerpt": "## Tecnologias Utilizadas"
-    },
-    {
-     "repo": "Logistic",
-     "sourceReference": "https://github.com/ErickMurakami/Logistic/blob/main/README.md",
-     "similarity": 0.6363,
-     "excerpt": "## Como executar o projeto completo (Backend + Frontend)  1. Clone os dois repositórios lado a lado:  ```bash git clone "
-    },
-    {
-     "repo": "Langchain4jFhir",
-     "sourceReference": "https://github.com/ErickMurakami/Langchain4jFhir/blob/main/README.md",
-     "similarity": 0.6337,
-     "excerpt": "## Dockerfile  The docker-compose setup launches:  IRIS database  Ollama with LLaMA 3.2 1B model  Open Web UI for chatti"
-    },
-    {
-     "repo": "quarkus-rate-limiter",
-     "sourceReference": "https://github.com/ErickMurakami/quarkus-rate-limiter/blob/master/README.md",
-     "similarity": 0.6314,
-     "excerpt": "## Running  ```bash docker compose up --build ```  For development with hot reload, bring up only Redis and run the app "
-    },
-    {
-     "repo": "CRUD_Using_Asp.net_and_React",
-     "sourceReference": "https://github.com/ErickMurakami/CRUD_Using_Asp.net_and_React/blob/main/README.md",
-     "similarity": 0.6285,
-     "excerpt": "### Comandos Executados"
     }
    ],
    "OVERVIEW": [
@@ -232,5 +142,6 @@
     }
    ]
   }
- }
+ },
+ "threshold": 0.68
 }

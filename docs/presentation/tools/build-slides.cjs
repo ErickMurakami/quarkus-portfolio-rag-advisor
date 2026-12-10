@@ -100,7 +100,7 @@ add(`<section>
           <div class="cards">
             <div class="card"><span class="n">RANKING</span><p>Ordenar por similaridade, da maior para a menor.</p></div>
             <div class="card"><span class="n">TOP-K</span><p>Ficar com os K primeiros. No projeto, K = 8.</p></div>
-            <div class="card"><span class="n">LIMIAR</span><p>Corte mínimo. No projeto, 0,65, só no modo OVERVIEW.</p></div>
+            <div class="card"><span class="n">LIMIAR</span><p>Corte mínimo. No projeto, 0,68, nos dois modos (FOCUSED e OVERVIEW).</p></div>
           </div>
           <div class="warn-box"><strong>Similaridade ≠ confiança ≠ verdade.</strong> 0,74 não é “74% de certeza”: é um número para ordenar.</div>
 {{N5}}
@@ -151,8 +151,8 @@ add(`<section>
           <div class="kicker">Decisões de recuperação</div>
           <h2>Mais que pegar os vizinhos <em>mais próximos</em></h2>
           <div class="duo">
-            <div class="col"><h3>FOCUSED</h3><ul><li>Top 8 por similaridade</li><li>Sem limiar mínimo</li><li>Um repositório pode ocupar todas as vagas</li></ul></div>
-            <div class="col"><h3>OVERVIEW</h3><ul><li>Até 8, no máximo 2 por fonte</li><li>Similaridade ≥ 0,65</li><li>Mais diversidade; pode devolver poucos ou nenhum</li></ul></div>
+            <div class="col"><h3>FOCUSED</h3><ul><li>Top 8 por similaridade</li><li>Similaridade ≥ 0,68</li><li>Um repositório pode ocupar todas as vagas</li></ul></div>
+            <div class="col"><h3>OVERVIEW</h3><ul><li>Até 8, no máximo 2 por fonte</li><li>Similaridade ≥ 0,68</li><li>Mais diversidade; pode devolver poucos ou nenhum</li></ul></div>
           </div>
           <div class="chips"><span>Relevância local</span><span>Diversidade de fontes</span><span>Quantidade de contexto</span><span>Limiar</span></div>
 {{N8}}
@@ -168,7 +168,7 @@ add(`<section>
               {#for b in overview}<div class="row tone-{b.tone}" style="width: {b.width}%" title="{b.repo}">{b.label}</div>{/for}</div>
           </div>
           <div class="legend">{#for l in legend}<span><i class="tone-{l.tone}"></i>{l.repo}</span>{/for}</div>
-          <p class="small-note">Limiar: “Qual é a experiência com Docker e deploy?” → FOCUSED {dockerFocusedCount} trechos ({dockerFocusedMin}–{dockerFocusedMax}); OVERVIEW {dockerOverviewCount} trecho. Captura real de {capturedAt}, só públicos; barras = similaridade cosseno.</p>
+          <p class="small-note">Limiar: “Qual é a experiência com Docker e deploy?” → FOCUSED {dockerFocusedCount} trecho ({dockerFocusedMax}); OVERVIEW {dockerOverviewCount} trecho; os demais ficaram abaixo de 0,68. Captura real de {capturedAt}, só públicos, já com o limiar atual; barras = similaridade cosseno.</p>
 {{N9}}
         </section>`);
 

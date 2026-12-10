@@ -22,12 +22,12 @@ Objetivo: provar **Vector Search funcionando** (Retrieval Explorer). O Advisor �
 - [ ] Subir: `set -a; . ./.env; set +a; ./mvnw quarkus:dev -Dquarkus.http.host=127.0.0.1` (a API só responde em modo dev e em localhost).
 - [ ] Verificar a API: `curl -s -X POST 'http://127.0.0.1:8000/api/v1/developers/1/retrieval?mode=FOCUSED' -H 'Content-Type: application/json' -d '{"question":"Quarkus multitenancy"}'`
 
-## Valores esperados (captura de 09/12/2026, ver `src/main/resources/slides/captured-retrieval.json`)
+## Valores esperados (captura de 09/12/2026, já com o limiar 0,68 nos dois modos; ver `src/main/resources/slides/captured-retrieval.json`)
 | Pergunta | FOCUSED | OVERVIEW |
 |---|---|---|
-| Quarkus multitenancy | 8 trechos, 1 repositório, 0,743 → 0,708 | 8 trechos, 4 repositórios (2 cada), 0,743 → 0,663 |
-| Como o sistema isola os dados de clientes diferentes? | 8 trechos, 0,718 → 0,668 | 2 trechos |
-| Qual é a experiência com Docker e deploy? | 8 trechos, 0,687 → 0,629 | 1 trecho |
+| Quarkus multitenancy | 8 trechos, 1 repositório, 0,743 → 0,708 | 3 trechos, 2 repositórios, 0,743 → 0,693 |
+| Como o sistema isola os dados de clientes diferentes? | 5 trechos, 0,718 → 0,685 | 2 trechos |
+| Qual é a experiência com Docker e deploy? | 1 trecho, 0,687 | 1 trecho |
 
 Se você reingerir, os números mudam: recapture e atualize o slide 10.
 
@@ -40,7 +40,7 @@ Se você reingerir, os números mudam: recapture e atualize o slide 10.
 1. Perfil: "os READMEs públicos já foram processados" (não rodar ingestão).
 2. Explorador de evidências → pergunta: `Quarkus multitenancy` → **Buscar evidências** (FOCUSED).
 3. Mostrar chunks e a "Similaridade cosseno"; lembrar que não é probabilidade.
-4. Trocar para OVERVIEW → buscar de novo; comparar repositórios distintos e o corte 0,65. (**Comparar os dois modos** empilha os dois resultados em uma coluna; para a plateia, rodar um por vez é mais legível.)
+4. Trocar para OVERVIEW → buscar de novo; comparar repositórios distintos e o corte 0,68 (vale para os dois modos). (**Comparar os dois modos** empilha os dois resultados em uma coluna; para a plateia, rodar um por vez é mais legível.)
 5. Pergunta semântica: `Como o sistema isola os dados de clientes diferentes?`
 6. Opcional: Advisor (veja o aviso de privacidade).
 

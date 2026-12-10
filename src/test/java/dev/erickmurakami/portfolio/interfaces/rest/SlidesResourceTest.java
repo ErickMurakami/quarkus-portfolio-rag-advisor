@@ -2,6 +2,7 @@ package dev.erickmurakami.portfolio.interfaces.rest;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -92,6 +93,35 @@ class SlidesResourceTest {
                 "Deck must work offline");
         assertFalse(html.contains("Private Repository"));
         assertFalse(html.toLowerCase().contains("access_scope = 'private'"));
+    }
+
+    @Test
+    void shouldCiteTheSameSimilarityThresholdAsTheRepositoryAndOnlyShowCapturedHitsAboveIt() throws IOException {
+        String repository = read("src/main/java/dev/erickmurakami/portfolio/infrastructure/repository/DocumentChunkRepository.java");
+        Matcher sql = Pattern.compile("similarity >= (\\d\\.\\d+)").matcher(repository);
+        assertTrue(sql.find());
+        String threshold = sql.group(1);
+        assertEquals(2, repository.split("similarity >= " + Pattern.quote(threshold), -1).length - 1,
+                "FOCUSED and OVERVIEW must share the same threshold");
+        String pt = threshold.replace('.', ',');
+
+        String html = given().when().get("/slides").then().statusCode(200).extract().asString();
+        assertTrue(html.contains("≥ " + pt), "Deck must cite the real threshold " + pt);
+        assertFalse(html.contains("Sem limiar mínimo") || html.contains("só no modo OVERVIEW"));
+        Matcher cited = Pattern.compile("≥ (\\d,\\d+)").matcher(html);
+        while (cited.find()) {
+            assertEquals(pt, cited.group(1));
+        }
+
+        double min = Double.parseDouble(threshold);
+        Matcher similarity = Pattern.compile("\"similarity\"\\s*:\\s*([0-9.]+)")
+                .matcher(read("src/main/resources/slides/captured-retrieval.json"));
+        int hits = 0;
+        while (similarity.find()) {
+            hits++;
+            assertTrue(Double.parseDouble(similarity.group(1)) >= min, "Captured hit below threshold: " + similarity.group(1));
+        }
+        assertTrue(hits > 0);
     }
 
     private static String read(String path) throws IOException {

@@ -140,13 +140,13 @@
           <div class="cards">
             <div class="card"><span class="n">RANKING</span><p>Ordenar por similaridade, da maior para a menor.</p></div>
             <div class="card"><span class="n">TOP-K</span><p>Ficar com os K primeiros. No projeto, K = 8.</p></div>
-            <div class="card"><span class="n">LIMIAR</span><p>Corte mínimo. No projeto, 0,65, só no modo OVERVIEW.</p></div>
+            <div class="card"><span class="n">LIMIAR</span><p>Corte mínimo. No projeto, 0,68, nos dois modos (FOCUSED e OVERVIEW).</p></div>
           </div>
           <div class="warn-box"><strong>Similaridade ≠ confiança ≠ verdade.</strong> 0,74 não é “74% de certeza”: é um número para ordenar.</div>
           <aside class="notes">
             A métrica que eu uso é a similaridade de cosseno: o cosseno do ângulo entre dois vetores. Mesma direção, 1. Perpendiculares, 0. Ela olha a direção, não o tamanho do vetor.
             No pgvector o operador &lt;=&gt; devolve a distância de cosseno, que é 1 menos a similaridade. Então eu calculo 1 - (embedding &lt;=&gt; consulta) e ordeno do maior pro menor. Isso é o ranking.
-            Top-K é quantos resultados eu pego: no projeto, K = 8. Limiar é um corte mínimo: o modo OVERVIEW só aceita similaridade ≥ 0,65. Esse 0,65 foi uma escolha do projeto; limiar precisa ser calibrado com perguntas reais, e depende do modelo.
+            Top-K é quantos resultados eu pego: no projeto, K = 8. Limiar é um corte mínimo: os dois modos, FOCUSED e OVERVIEW, só aceitam similaridade ≥ 0,68. Esse 0,68 foi uma escolha do projeto; limiar precisa ser calibrado com perguntas reais, e depende do modelo.
             E o ponto mais importante do slide: 0,74 não significa 74% de certeza. É um número pra ordenar. Um trecho muito parecido pode ser irrelevante ou até errado.
             
             Transição: Onde guardar esses vetores e fazer essa conta? No PostgreSQL.
@@ -216,13 +216,13 @@ repository.replaceDocument(devId, readme.sourceReference(), chunks);|}</code></p
           <div class="kicker">Decisões de recuperação</div>
           <h2>Mais que pegar os vizinhos <em>mais próximos</em></h2>
           <div class="duo">
-            <div class="col"><h3>FOCUSED</h3><ul><li>Top 8 por similaridade</li><li>Sem limiar mínimo</li><li>Um repositório pode ocupar todas as vagas</li></ul></div>
-            <div class="col"><h3>OVERVIEW</h3><ul><li>Até 8, no máximo 2 por fonte</li><li>Similaridade ≥ 0,65</li><li>Mais diversidade; pode devolver poucos ou nenhum</li></ul></div>
+            <div class="col"><h3>FOCUSED</h3><ul><li>Top 8 por similaridade</li><li>Similaridade ≥ 0,68</li><li>Um repositório pode ocupar todas as vagas</li></ul></div>
+            <div class="col"><h3>OVERVIEW</h3><ul><li>Até 8, no máximo 2 por fonte</li><li>Similaridade ≥ 0,68</li><li>Mais diversidade; pode devolver poucos ou nenhum</li></ul></div>
           </div>
           <div class="chips"><span>Relevância local</span><span>Diversidade de fontes</span><span>Quantidade de contexto</span><span>Limiar</span></div>
           <aside class="notes">
-            O modo FOCUSED pega os 8 mais próximos, sem limiar. Se um repositório fala muito do assunto, ele ocupa as 8 vagas.
-            O OVERVIEW limita a 2 trechos por fonte, usando ROW_NUMBER particionado por source_reference, exige similaridade ≥ 0,65 e devolve até 8. Ganha diversidade, mas pode devolver poucos ou nenhum resultado.
+            O modo FOCUSED pega até 8 trechos, os mais próximos com similaridade ≥ 0,68. Se um repositório fala muito do assunto, ele ocupa as 8 vagas.
+            O OVERVIEW limita a 2 trechos por fonte, usando ROW_NUMBER particionado por source_reference, exige similaridade ≥ 0,68 e devolve até 8. Ganha diversidade, mas pode devolver poucos ou nenhum resultado.
             Quatro tensões: relevância local, diversidade de fontes, quantidade de contexto e onde colocar o limiar.
             
             Transição: Vamos ver isso com resultados reais.
@@ -241,12 +241,12 @@ repository.replaceDocument(devId, readme.sourceReference(), chunks);|}</code></p
               {#for b in overview}<div class="row tone-{b.tone}" style="width: {b.width}%" title="{b.repo}">{b.label}</div>{/for}</div>
           </div>
           <div class="legend">{#for l in legend}<span><i class="tone-{l.tone}"></i>{l.repo}</span>{/for}</div>
-          <p class="small-note">Limiar: “Qual é a experiência com Docker e deploy?” → FOCUSED {dockerFocusedCount} trechos ({dockerFocusedMin}–{dockerFocusedMax}); OVERVIEW {dockerOverviewCount} trecho. Captura real de {capturedAt}, só públicos; barras = similaridade cosseno.</p>
+          <p class="small-note">Limiar: “Qual é a experiência com Docker e deploy?” → FOCUSED {dockerFocusedCount} trecho ({dockerFocusedMax}); OVERVIEW {dockerOverviewCount} trecho; os demais ficaram abaixo de 0,68. Captura real de {capturedAt}, só públicos, já com o limiar atual; barras = similaridade cosseno.</p>
           <aside class="notes">
-            Pergunta: "Quarkus multitenancy". Dados capturados em 09/12/2026, só repositórios públicos, e estão no arquivo src/main/resources/slides/captured-retrieval.json.
+            Pergunta: "Quarkus multitenancy". Dados capturados em 09/12/2026 (já filtrados pelo limiar atual de 0,68), só repositórios públicos, e estão no arquivo src/main/resources/slides/captured-retrieval.json.
             FOCUSED: 8 trechos, todos do mesmo repositório, similaridade de 0,743 a 0,708.
-            OVERVIEW: também 8, mas de 4 repositórios, 2 de cada. Os dois primeiros são os mesmos, depois entram trechos com 0,69 a 0,66. Repara que um deles é uma seção "Related Guides" de um README gerado. Está perto no espaço vetorial, mas é pouco útil. Esse é o exemplo do slide 6: similaridade não é relevância.
-            Embaixo: com "Qual é a experiência com Docker e deploy?", o FOCUSED traz 8 trechos entre 0,629 e 0,687, e o OVERVIEW devolve só 1, porque o corte de 0,65 elimina o resto. É por isso que limiar precisa de calibração.
+            OVERVIEW: só 3 trechos, de 2 repositórios: os dois primeiros são os mesmos e entra um terceiro, de 0,69. Os demais, de outros repositórios, ficaram abaixo do limiar de 0,68. Repara que esse terceiro é uma seção "Related Guides" de um README gerado. Está perto no espaço vetorial, mas é pouco útil. Esse é o exemplo do slide 6: similaridade não é relevância.
+            Embaixo: com "Qual é a experiência com Docker e deploy?", os dois modos devolvem só 1 trecho (0,687), porque o corte de 0,68 elimina o resto. É por isso que limiar precisa de calibração.
             [DEMO: aqui é o momento de ir pro Retrieval Explorer, ver demo-checklist.md. Se falhar, usar estes dados capturados e dizer que são capturados.]
             
             Transição: E onde entra a IA generativa nisso tudo?

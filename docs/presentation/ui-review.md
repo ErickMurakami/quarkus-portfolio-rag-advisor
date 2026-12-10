@@ -47,7 +47,7 @@ Nenhum redesign. CSS não foi alterado.
 ## Fatos verificados no código (usados na apresentação)
 - Embeddings: Gemini `gemini-embedding-001`, 1024 dimensões; documentos `RETRIEVAL_DOCUMENT`, consultas `RETRIEVAL_QUERY` (`EmbeddingConfiguration`).
 - Coluna `embedding VECTOR(1024)`; operador `<=>` (cosseno); similaridade = `1 - distância`.
-- Top-K = 8. FOCUSED: sem limiar. OVERVIEW: `ROW_NUMBER() OVER (PARTITION BY source_reference)` ≤ 2, `similarity >= 0.65`.
+- Top-K = 8. Limiar `similarity >= 0.68` nos dois modos. OVERVIEW: `ROW_NUMBER() OVER (PARTITION BY source_reference)` ≤ 2.
 - Chunking: seções por heading Markdown, 2000 caracteres, overlap 200.
 - **Sem índice vetorial** (HNSW/IVFFlat): só btree em `dev_id` e `(dev_id, access_scope)`.
 - Escopo: explorador sempre público; Advisor inicial inclui privados; a tool de evidências é pública.
