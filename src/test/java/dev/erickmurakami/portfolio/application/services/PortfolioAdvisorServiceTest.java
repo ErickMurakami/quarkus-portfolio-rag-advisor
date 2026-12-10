@@ -18,6 +18,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import dev.erickmurakami.portfolio.application.dto.AdvisorDraft;
+import dev.erickmurakami.portfolio.application.dto.AdvisorResponse;
+import dev.erickmurakami.portfolio.application.dto.PortfolioTip;
 import dev.erickmurakami.portfolio.application.dto.RetrievedChunk;
 import dev.erickmurakami.portfolio.application.dto.PortfolioSource;
 import dev.erickmurakami.portfolio.domain.enums.AccessScope;
@@ -79,9 +82,9 @@ class PortfolioAdvisorServiceTest {
         var prompt = ArgumentCaptor.forClass(String.class);
         verify(ai).analyse(prompt.capture());
         assertTrue(prompt.getValue().contains("Developer question:\n" + QUESTION));
-        assertTrue(prompt.getValue().contains("Repository: public-demo\nContent:\nJava"));
+        assertTrue(prompt.getValue().contains("Repository: public-demo\nVisibility: PUBLIC\nContent:\nJava"));
         assertEquals(2, prompt.getValue().split("Repository: Private Repository 1", -1).length - 1);
-        assertTrue(prompt.getValue().contains("Repository: Private Repository 2\nContent:\nSQL"));
+        assertTrue(prompt.getValue().contains("Repository: Private Repository 2\nVisibility: PRIVATE\nContent:\nSQL"));
         assertFalse(prompt.getValue().contains(PRIVATE));
         assertFalse(prompt.getValue().contains("second-private"));
         verify(retrieval).retrieve(1L, QUESTION);
@@ -124,28 +127,154 @@ class PortfolioAdvisorServiceTest {
     }
 
     @Test
-    void shouldExposeCurrentPrivacyLimitForPrivateContentAndGeneratedFreeText() {
-        // Synthetic data: aliases do not redact evidence or model-generated free text.
-        String identifyingContent = "Synthetic client ACME-TEST, internal ID TEST-42, " + PRIVATE;
-        when(retrieval.retrieve(1L, QUESTION)).thenReturn(List.of(
-                chunk(1, PRIVATE, AccessScope.PRIVATE, identifyingContent)));
+    void shouldReplaceKnownPrivateIdentifiersEverywhereAndKeepTechnicalEvidence() {
+        String content = "Uses Redis and Flyway in private-demo; see " + PRIVATE + "/blob/main/README.md. "
+                + "Synthetic client ACME-TEST stays as technical text.";
+        when(retrieval.retrieve(1L, "What about Private Demo?")).thenReturn(List.of(
+                chunk(1, PRIVATE, AccessScope.PRIVATE, content),
+                chunk(2, PUBLIC, AccessScope.PUBLIC, "Public Java service")));
         when(ai.analyse(anyString())).thenAnswer(invocation -> {
             String prompt = invocation.getArgument(0);
-            assertTrue(prompt.contains("Repository: Private Repository 1"));
-            assertTrue(prompt.contains(identifyingContent));
-            return mapper.writeValueAsString(new dev.erickmurakami.portfolio.application.dto.AdvisorDraft(
-                    identifyingContent, List.of(identifyingContent), List.of(
-                            new dev.erickmurakami.portfolio.application.dto.PortfolioTip(
-                                    identifyingContent, identifyingContent, TipPriority.LOW,
-                                    List.of("private-demo")))));
+            assertFalse(prompt.toLowerCase().contains("private-demo"));
+            assertFalse(prompt.toLowerCase().contains("private demo"));
+            assertFalse(prompt.contains(PRIVATE));
+            assertTrue(prompt.contains("What about Private Repository 1?"));
+            assertTrue(prompt.contains("Uses Redis and Flyway in Private Repository 1; see Private Repository 1"));
+            assertFalse(prompt.contains("blob/main"));
+            assertTrue(prompt.contains("ACME-TEST"));
+            return mapper.writeValueAsString(new AdvisorDraft(
+                    "Strong backend in PRIVATE_DEMO (" + PRIVATE + ")",
+                    List.of("Flyway in PrivateDemo", "Redis", " "),
+                    List.of(new PortfolioTip("Publish " + PRIVATE, "Extract a demo of private demo",
+                            TipPriority.HIGH, List.of("private-demo", PRIVATE, "public-demo")))));
         });
-        var result = service.advise(1L, QUESTION);
-        assertEquals(identifyingContent, result.answer());
-        assertEquals(List.of(identifyingContent), result.strengths());
-        assertEquals(identifyingContent, result.tips().getFirst().title());
-        assertEquals(identifyingContent, result.tips().getFirst().description());
-        assertTrue(result.tips().getFirst().relatedRepos().isEmpty());
+
+        var result = service.advise(1L, "What about Private Demo?");
+
+        assertEquals("Strong backend in Private Repository 1 (Private Repository 1)", result.answer());
+        assertEquals(List.of("Flyway in Private Repository 1", "Redis", " "), result.strengths());
+        var tip = result.tips().getFirst();
+        assertEquals("Publish Private Repository 1", tip.title());
+        assertEquals("Extract a demo of Private Repository 1", tip.description());
+        assertEquals(List.of("Private Repository 1", "public-demo"), tip.relatedRepos());
+        assertEquals("Private Repository 1", result.sources().getFirst().repo());
         assertNull(result.sources().getFirst().sourceReference());
+        assertEquals(PUBLIC, result.sources().get(1).sourceReference());
+        assertNoKnownPrivateIdentifier(result);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "private-demo", "Private-Demo", "PRIVATE_DEMO", "private demo", "privatedemo",
+            "PrivateDemo", "(private-demo)", "private-demo," })
+    void shouldSanitiseRepositoryNameFormats(String variant) {
+        evidenceWithPrivate();
+        when(ai.analyse(anyString())).thenReturn("{\"answer\":\"Work in " + variant + " is solid\"}");
+
+        String answer = service.advise(1L, QUESTION).answer();
+
+        assertTrue(answer.contains("Private Repository 1"), answer);
+        assertFalse(answer.toLowerCase().replaceAll("[\\s_-]", "").contains("privatedemo"), answer);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { PRIVATE, PRIVATE + "/", PRIVATE + "/blob/main/src/App.java", PRIVATE + "?tab=readme",
+            PRIVATE + "#architecture", "HTTPS://GITHUB.COM/SYNTHETIC/PRIVATE-DEMO/tree/main" })
+    void shouldSanitisePrivateUrlsIncludingPathsAndCase(String url) {
+        evidenceWithPrivate();
+        when(ai.analyse(anyString())).thenReturn("{\"answer\":\"See " + url + " now\"}");
+
+        String answer = service.advise(1L, QUESTION).answer();
+
+        assertTrue(answer.startsWith("See Private Repository 1"), answer);
+        assertFalse(answer.toLowerCase().contains("github.com"), answer);
+    }
+
+    @Test
+    void shouldNotSanitiseInsideLongerWordsOrPublicRepositories() {
+        evidenceWithPrivate();
+        when(ai.analyse(anyString())).thenReturn(
+                "{\"answer\":\"private-demonstration and public-demo stay; xprivate-demo too\"}");
+
+        assertEquals("private-demonstration and public-demo stay; xprivate-demo too",
+                service.advise(1L, QUESTION).answer());
+    }
+
+    @Test
+    void shouldKeepAliasesStableAcrossPromptAnswerTipsAndSourcesForSeveralPrivateRepositories() {
+        String second = "https://github.com/synthetic/second-private";
+        when(retrieval.retrieve(1L, QUESTION)).thenReturn(List.of(
+                chunk(1, second, AccessScope.PRIVATE, "second-private uses Kafka"),
+                chunk(2, PUBLIC, AccessScope.PUBLIC, "Java"),
+                chunk(3, PRIVATE, AccessScope.PRIVATE, "private-demo uses SQL")));
+        when(ai.analyse(anyString())).thenAnswer(invocation -> {
+            String prompt = invocation.getArgument(0);
+            assertTrue(prompt.contains("Repository: Private Repository 1\nVisibility: PRIVATE\nContent:\nPrivate Repository 1 uses Kafka"));
+            assertTrue(prompt.contains("Repository: Private Repository 2\nVisibility: PRIVATE\nContent:\nPrivate Repository 2 uses SQL"));
+            return "{\"answer\":\"second-private and private-demo\",\"tips\":[{\"priority\":\"LOW\","
+                    + "\"relatedRepos\":[\"second-private\",\"private-demo\"]}]}";
+        });
+
+        var result = service.advise(1L, QUESTION);
+
+        assertEquals("Private Repository 1 and Private Repository 2", result.answer());
+        assertEquals(List.of("Private Repository 1", "Private Repository 2"), result.tips().getFirst().relatedRepos());
+        assertEquals(List.of("Private Repository 1", "public-demo", "Private Repository 2"),
+                result.sources().stream().map(PortfolioSource::repo).toList());
+        assertNoKnownPrivateIdentifier(result);
+    }
+
+    @Test
+    void shouldDistinguishDemonstratedSkillFromPublicVisibilityInPrompt() {
+        evidenceWithPrivate();
+        when(ai.analyse(anyString())).thenReturn("{\"answer\":\"OK\"}");
+
+        service.advise(1L, QUESTION);
+
+        var prompt = ArgumentCaptor.forClass(String.class);
+        verify(ai).analyse(prompt.capture());
+        String text = prompt.getValue();
+        assertTrue(text.contains("Visibility: PRIVATE"));
+        assertTrue(text.contains("Distinguish technical capability from public"));
+        assertTrue(text.contains("A private repository can demonstrate a skill"));
+        assertTrue(text.contains("Do not claim that public evidence does not exist"));
+        assertTrue(text.contains("opaque aliases"));
+    }
+
+    @Test
+    void shouldBeginAndClearEvidenceToolAroundEachAnalysisIncludingFailures() {
+        evidenceWithPrivate();
+        when(ai.analyse(anyString())).thenReturn("{\"answer\":\"OK\"}");
+        service.advise(1L, QUESTION);
+        var order = inOrder(tool);
+        order.verify(tool).begin(1L);
+        order.verify(tool).additionalEvidence();
+        order.verify(tool).clear();
+
+        when(ai.analyse(anyString())).thenThrow(new IllegalStateException("model unavailable"));
+        assertThrows(IllegalStateException.class, () -> service.advise(1L, QUESTION));
+        verify(tool, times(2)).begin(1L);
+        verify(tool, times(2)).clear();
+    }
+
+    @Test
+    void shouldPropagateIntegrationFailuresWithoutLeakingPartialResults() {
+        when(retrieval.retrieve(1L, QUESTION)).thenThrow(new IllegalStateException("embedding unavailable"));
+        assertEquals("embedding unavailable", assertThrows(IllegalStateException.class,
+                () -> service.advise(1L, QUESTION)).getMessage());
+        verifyNoInteractions(ai, tool);
+    }
+
+    @Test
+    void shouldIncludeToolEvidenceInSourcesButNeverDuplicateInitialChunks() {
+        String extra = "https://github.com/synthetic/tool-only";
+        when(retrieval.retrieve(1L, QUESTION)).thenReturn(List.of(chunk(1, PUBLIC, AccessScope.PUBLIC, "Java")));
+        when(tool.additionalEvidence()).thenReturn(List.of(
+                chunk(1, PUBLIC, AccessScope.PUBLIC, "Java"), chunk(9, extra, AccessScope.PUBLIC, "Flyway")));
+        when(ai.analyse(anyString())).thenReturn("{\"answer\":\"ok\"}");
+
+        var sources = service.advise(1L, QUESTION).sources();
+
+        assertEquals(2, sources.size());
     }
 
     @Test
@@ -163,6 +292,21 @@ class PortfolioAdvisorServiceTest {
                 new PortfolioSource("public-demo", PUBLIC, 0.9),
                 new PortfolioSource("tool-only", extra, 0.9)), result.sources());
         assertEquals(List.of("tool-only"), result.tips().getFirst().relatedRepos());
+    }
+
+    private void evidenceWithPrivate() {
+        when(retrieval.retrieve(1L, QUESTION)).thenReturn(List.of(
+                chunk(1, PRIVATE, AccessScope.PRIVATE, "Synthetic backend"),
+                chunk(2, PUBLIC, AccessScope.PUBLIC, "Java")));
+    }
+
+    private static void assertNoKnownPrivateIdentifier(AdvisorResponse response) {
+        String all = response.answer() + response.strengths() + response.tips() + response.sources();
+        String normalised = all.toLowerCase().replaceAll("[\\s_-]", "");
+        assertFalse(normalised.contains("privatedemo"), all);
+        assertFalse(normalised.contains("secondprivate"), all);
+        assertFalse(all.contains("synthetic/private"), all);
+        assertFalse(all.contains("synthetic/second"), all);
     }
 
     private void evidenceAndResponse(String response) {

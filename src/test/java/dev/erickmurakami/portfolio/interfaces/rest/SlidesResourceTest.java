@@ -2,6 +2,7 @@ package dev.erickmurakami.portfolio.interfaces.rest;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -68,6 +69,29 @@ class SlidesResourceTest {
             }
         }
         assertTrue(snippets >= 2);
+    }
+
+    @Test
+    void shouldKeepDemoBackLinkPointedAtTheActualDemoSlideAndNotesOnEverySlide() {
+        String html = given().when().get("/slides").then().statusCode(200).extract().asString();
+        String[] sections = html.split("<section", -1);
+        // Reveal indexes are zero-based: "#/12" is the 13th section, which must hold the demo link.
+        assertTrue(sections[13].contains("from=slides"), "Slide #/12 is not the demo slide");
+        // Only a code continuation slide may share the previous slide's notes.
+        for (int i = 1; i < sections.length; i++) {
+            if (!sections[i].contains("class=\"notes\"")) {
+                assertTrue(sections[i].startsWith(" class=\"code"), "Slide #/" + (i - 1) + " has no speaker notes");
+            }
+        }
+    }
+
+    @Test
+    void shouldNotDependOnExternalHostsAndShouldNotRevealPrivateRepositories() {
+        String html = given().when().get("/slides").then().statusCode(200).extract().asString();
+        assertFalse(Pattern.compile("(?:src|href)=\"https?://(?!github\\.com/ErickMurakami)").matcher(html).find(),
+                "Deck must work offline");
+        assertFalse(html.contains("Private Repository"));
+        assertFalse(html.toLowerCase().contains("access_scope = 'private'"));
     }
 
     private static String read(String path) throws IOException {

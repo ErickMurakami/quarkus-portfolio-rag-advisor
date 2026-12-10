@@ -285,24 +285,26 @@ test('Portuguese translations for excerpt controls and mode help', async () => {
   assert.match(env.get('retrieval-results').textContent, /Similaridade cosseno 0\.677/);
   const template = readFileSync(path.join(root, 'templates/partials/retrieval.html'), 'utf8');
   const key = id => template.match(new RegExp(`id="${id}"[^>]*>([^<]+)<`))[1];
-  assert.equal(env.translate(key('mode-description-focused'), 'pt'), 'FOCUSED: até 8 trechos mais próximos, sem limiar mínimo.');
-  assert.equal(env.translate(key('mode-description-overview'), 'pt'), 'OVERVIEW: até 8 trechos, no máximo 2 por fonte, com similaridade ≥ 0,65.');
+  assert.equal(env.translate(key('mode-description-focused'), 'pt'), 'FOCUSED: até 8 trechos mais próximos, com similaridade ≥ 0,68.');
+  assert.equal(env.translate(key('mode-description-overview'), 'pt'), 'OVERVIEW: até 8 trechos, no máximo 2 por fonte, com similaridade ≥ 0,68.');
   assert.match(env.translate(key('retrieval-help'), 'pt'), /utilize a aba Análise do portfólio/);
 });
 
-test('empty FOCUSED does not imply a cutoff; empty OVERVIEW explains the actual threshold', async () => {
+test('empty results in both modes explain the shared 0.68 threshold', async () => {
   const env = environment({ fetch: async () => response([]) }); selectDeveloper(env);
   env.get('retrieval-question').value = 'Question'; await submit(env, 'retrieval-form', 'compare');
   const panels = env.get('retrieval-results').children;
-  assert.doesNotMatch(panels[0].textContent, /threshold/);
-  assert.match(panels[1].textContent, /threshold \(0.65\)/);
+  for (const panel of panels) {
+    assert.match(panel.textContent, /threshold \(0\.68\)/);
+    assert.doesNotMatch(panel.textContent, /0\.65/);
+  }
 });
 
 test('comparison preserves successful results when the other mode fails', async () => {
   const env = environment({ fetch: async url => url.endsWith('OVERVIEW') ? { ok: false, status: 429 } : response([]) });
   selectDeveloper(env); env.get('retrieval-question').value = 'Question';
   await submit(env, 'retrieval-form', 'compare');
-  assert.match(env.get('retrieval-results').textContent, /No public evidence was found/);
+  assert.match(env.get('retrieval-results').textContent, /No public evidence met the similarity threshold \(0\.68\)/);
   assert.match(env.get('retrieval-results').textContent, /service is busy/);
   assert.match(env.get('retrieval-status').textContent, /could not complete/);
 });

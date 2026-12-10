@@ -76,16 +76,15 @@ const portuguese = {
   'Developer changed. Run a new analysis.': 'Desenvolvedor alterado. Execute uma nova análise.',
   'Inputs changed. Search again to refresh evidence.': 'Os parâmetros mudaram. Busque novamente para atualizar as evidências.',
   'The server returned an unreadable evidence response.': 'O servidor retornou uma resposta de evidências ilegível.',
-  'No public evidence met the OVERVIEW similarity threshold (0.65). The developer may also have no indexed public documents.': 'Nenhuma evidência pública atingiu o limite de similaridade do OVERVIEW (0,65). O desenvolvedor também pode não ter documentos públicos indexados.',
-  'No public evidence was found. This developer may have no indexed public documents.': 'Nenhuma evidência pública encontrada. Este desenvolvedor pode não ter documentos públicos indexados.',
+  'No public evidence met the similarity threshold (0.68). The developer may also have no indexed public documents.': 'Nenhuma evidência pública atingiu o limite de similaridade (0,68). O desenvolvedor também pode não ter documentos públicos indexados.',
   'Search timed out. Please try again.': 'A busca excedeu o tempo limite. Tente novamente.',
   'Some evidence searches could not complete. Review the message for each mode.': 'Algumas buscas não foram concluídas. Confira a mensagem de cada modo.',
   'HIGH': 'ALTA', 'MEDIUM': 'MÉDIA', 'LOW': 'BAIXA'
 };
 Object.assign(portuguese, {
   'Find repository excerpts related to your question. For analysis and recommendations, use Portfolio Advisor.': 'Encontre trechos relacionados à sua pergunta. Para receber uma análise ou recomendações, utilize a aba Análise do portfólio.',
-  'FOCUSED: up to 8 closest excerpts, no minimum threshold.': 'FOCUSED: até 8 trechos mais próximos, sem limiar mínimo.',
-  'OVERVIEW: up to 8 excerpts, at most 2 per source, similarity ≥ 0.65.': 'OVERVIEW: até 8 trechos, no máximo 2 por fonte, com similaridade ≥ 0,65.',
+  'FOCUSED: up to 8 closest excerpts, similarity ≥ 0.68.': 'FOCUSED: até 8 trechos mais próximos, com similaridade ≥ 0,68.',
+  'OVERVIEW: up to 8 excerpts, at most 2 per source, similarity ≥ 0.68.': 'OVERVIEW: até 8 trechos, no máximo 2 por fonte, com similaridade ≥ 0,68.',
   'Similarity ranks excerpts; it is not certainty.': 'A similaridade ordena os trechos; não é certeza.',
   'View full excerpt': 'Ver trecho completo', 'Collapse excerpt': 'Recolher trecho',
   'Document reference': 'Referência do documento',

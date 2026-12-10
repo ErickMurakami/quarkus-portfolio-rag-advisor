@@ -115,4 +115,43 @@ class PortfolioEvidenceToolsTest {
 
         assertFalse(result.contains("database connection"));
     }
+
+    @Test
+    void shouldCountInvalidAndFailedAttemptsTowardsTheLimitWithoutQueryingRetrieval() {
+        assertEquals("A non-empty topic is required", tools.searchPortfolioEvidence(" "));
+        assertEquals("Search query is too long", tools.searchPortfolioEvidence("x".repeat(241)));
+        assertEquals("Additional evidence search limit reached.", tools.searchPortfolioEvidence("Java"));
+        verifyNoInteractions(retrieval);
+    }
+
+    @Test
+    void shouldReportNoEvidenceAndKeepAdditionalEvidenceEmpty() {
+        when(retrieval.retrievePublic(1L, "Redis")).thenReturn(List.of());
+        assertEquals("No additional public evidence found", tools.searchPortfolioEvidence("Redis"));
+        assertTrue(tools.additionalEvidence().isEmpty());
+    }
+
+    @Test
+    void shouldNormalizeWhitespaceTruncateLongChunksAndDeduplicateEvidence() {
+        var long1 = new RetrievedChunk(1L, "a".repeat(2000), "https://github.com/example/p", AccessScope.PUBLIC, 0.9);
+        when(retrieval.retrievePublic(1L, "Redis streams")).thenReturn(List.of(long1));
+        when(retrieval.retrievePublic(1L, "Streams")).thenReturn(List.of(long1));
+
+        String result = tools.searchPortfolioEvidence("  Redis \n streams ");
+        tools.searchPortfolioEvidence("Streams");
+
+        assertFalse(result.contains("a".repeat(1201)));
+        assertTrue(result.contains("a".repeat(1200)));
+        assertEquals(List.of(long1), tools.additionalEvidence());
+    }
+
+    @Test
+    void shouldResetStateOnBeginAndRejectMissingDeveloper() {
+        when(retrieval.retrievePublic(1L, "Redis")).thenReturn(List.of());
+        tools.searchPortfolioEvidence("Redis");
+        tools.searchPortfolioEvidence("Kafka");
+        tools.begin(1L);
+        assertEquals("No additional public evidence found", tools.searchPortfolioEvidence("Redis"));
+        assertThrows(IllegalArgumentException.class, () -> tools.begin(null));
+    }
 }

@@ -332,9 +332,7 @@ function clearRetrieval() {
 function renderEvidence(panel, chunks, mode) {
   if (!Array.isArray(chunks)) throw new Error('The server returned an unreadable evidence response.');
   if (!chunks.length) {
-    panel.append(uiElement('p', mode === 'OVERVIEW'
-      ? 'No public evidence met the OVERVIEW similarity threshold (0.65). The developer may also have no indexed public documents.'
-      : 'No public evidence was found. This developer may have no indexed public documents.', 'notice'));
+    panel.append(uiElement('p', 'No public evidence met the similarity threshold (0.68). The developer may also have no indexed public documents.', 'notice'));
     return;
   }
   const repositories = new Set(chunks.map(chunk => chunk.sourceReference));

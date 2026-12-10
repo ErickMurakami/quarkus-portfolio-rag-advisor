@@ -73,10 +73,10 @@ Both modes request **at most eight chunks**. Results are ordered by cosine simil
 
 | Mode | Selection | Trade-off |
 | --- | --- | --- |
-| `FOCUSED` | Nearest chunks, with no similarity cutoff or per-source cap | Emphasises the question's topic, but one repository can dominate and weak matches can still appear. |
-| `OVERVIEW` | At most two chunks per `source_reference`, each with similarity **at least 0.65**, followed by the overall limit | Encourages source diversity, but can return fewer chunks and omit useful context. |
+| `FOCUSED` | Nearest chunks with similarity **at least 0.68**, with no per-source cap | Emphasises the question's topic, but one repository can dominate; can return fewer chunks, or none. |
+| `OVERVIEW` | At most two chunks per `source_reference`, each with similarity **at least 0.68**, followed by the overall limit | Encourages source diversity, but can return fewer chunks and omit useful context. |
 
-The `0.65` cutoff is currently hard-coded in [DocumentChunkRepository](src/main/java/dev/erickmurakami/portfolio/infrastructure/repository/DocumentChunkRepository.java), rather than exposed as an environment setting. It is not a calibrated quality guarantee.
+The `0.68` cutoff (shared by both modes) is currently hard-coded in [DocumentChunkRepository](src/main/java/dev/erickmurakami/portfolio/infrastructure/repository/DocumentChunkRepository.java), rather than exposed as an environment setting. It is not a calibrated quality guarantee.
 
 The Explorer applies `PUBLIC` scope before ranking and limiting. The internal Advisor uses `FOCUSED` retrieval and can include both public and private chunks for the selected developer. Queries filter by developer ID, but that filter is not an authorisation mechanism.
 
@@ -242,7 +242,7 @@ Run the Java verification suite with JDK 21:
 
 Unit tests use JUnit 5 and Mockito for retrieval, analysis, ingestion, résumé extraction and related service behaviour. Qute/HTTP checks use Quarkus and REST Assured with non-empty synthetic configuration values; their profile disables database work and background ingestion. These tests do not need real provider credentials.
 
-`DocumentChunkRepositoryTest` starts a disposable `pgvector/pgvector:pg17` database through Testcontainers and applies the production migrations. It exercises the real SQL, including ranking, the overview cutoff and source cap, public-scope filtering, deterministic ties and developer filtering, using isolated synthetic fixtures. A Docker-compatible runtime must be available. When it is unavailable, these tests are **skipped**, not evidence that vector integration passed; inspect the test summary and `target/surefire-reports`.
+`DocumentChunkRepositoryTest` starts a disposable `pgvector/pgvector:pg17` database through Testcontainers and applies the production migrations. It exercises the real SQL, including ranking, the shared 0.68 cutoff (inclusive boundary), the overview source cap, public-scope filtering, deterministic ties and developer filtering, using isolated synthetic fixtures. A Docker-compatible runtime must be available. When it is unavailable, these tests are **skipped**, not evidence that vector integration passed; inspect the test summary and `target/surefire-reports`.
 
 The default Maven configuration skips Failsafe `*IT` tests. In particular, `GeminiEmbeddingIT` calls the real provider and is separate from the mock-based default verification. Do not enable it for an offline or credential-free run.
 

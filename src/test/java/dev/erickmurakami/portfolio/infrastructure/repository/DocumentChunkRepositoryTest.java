@@ -63,14 +63,18 @@ class DocumentChunkRepositoryTest {
     }
 
     @Test
-    void shouldReturnTopNFocusedIncludingBelowOverviewThreshold() throws Exception {
-        insert(1, 1, "a", AccessScope.PUBLIC, 0.9);
-        insert(2, 1, "a", AccessScope.PUBLIC, 0.8);
-        insert(3, 1, "a", AccessScope.PRIVATE, 0.7);
-        insert(4, 1, "b", AccessScope.PUBLIC, 0.64);
-        insert(5, 1, "b", AccessScope.PUBLIC, 0.3);
-        assertEquals(List.of(1L, 2L, 3L, 4L), ids(search(false, RetrievalMode.FOCUSED, 4)));
-        assertEquals(0.64, search(false, RetrievalMode.FOCUSED, 4).getLast().similarity(), 0.00001);
+    void shouldApplyThresholdInFocusedModeAndKeepSimilarityOrder() throws Exception {
+        insert(1, 1, "a", AccessScope.PUBLIC, 0.7);
+        insert(2, 1, "a", AccessScope.PUBLIC, 0.9);
+        insert(3, 1, "a", AccessScope.PRIVATE, 0.8);
+        insert(4, 1, "b", AccessScope.PUBLIC, 0.6801);
+        insert(5, 1, "b", AccessScope.PUBLIC, 0.6799);
+        insert(6, 1, "b", AccessScope.PUBLIC, 0.3);
+        var results = search(false, RetrievalMode.FOCUSED, 20);
+        assertEquals(List.of(2L, 3L, 1L, 4L), ids(results));
+        assertEquals(List.of(2L, 3L, 1L), ids(search(false, RetrievalMode.FOCUSED, 3)));
+        assertTrue(results.stream().allMatch(chunk -> chunk.similarity() >= 0.68));
+        assertEquals(0.6801, results.getLast().similarity(), 0.00001);
     }
 
     @Test
@@ -79,13 +83,53 @@ class DocumentChunkRepositoryTest {
         insert(2, 1, "a", AccessScope.PUBLIC, 0.98);
         insert(3, 1, "a", AccessScope.PUBLIC, 0.97);
         insert(4, 1, "b", AccessScope.PUBLIC, 0.8);
-        insert(5, 1, "b", AccessScope.PUBLIC, 0.6501);
-        insert(6, 1, "c", AccessScope.PUBLIC, 0.6499);
+        insert(5, 1, "b", AccessScope.PUBLIC, 0.6801);
+        insert(6, 1, "c", AccessScope.PUBLIC, 0.6799);
         insert(7, 1, "d", AccessScope.PUBLIC, 0.2);
         var results = search(false, RetrievalMode.OVERVIEW, 20);
         assertEquals(List.of(1L, 2L, 4L, 5L), ids(results));
-        assertTrue(results.stream().allMatch(chunk -> chunk.similarity() >= 0.65));
+        assertTrue(results.stream().allMatch(chunk -> chunk.similarity() >= 0.68));
         assertEquals(List.of(1L, 2L, 4L), ids(search(false, RetrievalMode.OVERVIEW, 3)));
+    }
+
+    @ParameterizedTest
+    @EnumSource(RetrievalMode.class)
+    void shouldAcceptSimilarityExactlyAtThresholdAndRejectJustBelow(RetrievalMode mode) throws Exception {
+        insert(1, 1, "a", AccessScope.PUBLIC, 0.68);
+        insert(2, 1, "b", AccessScope.PUBLIC, 0.6799);
+        assertEquals(List.of(1L), ids(search(false, mode, 20)));
+    }
+
+    @ParameterizedTest
+    @EnumSource(RetrievalMode.class)
+    void shouldReturnEmptyListWhenNothingReachesThresholdOrDeveloperHasNoChunks(RetrievalMode mode) throws Exception {
+        assertTrue(search(false, mode, 20).isEmpty());
+        insert(1, 1, "a", AccessScope.PUBLIC, 0.5);
+        insert(2, 1, "a", AccessScope.PRIVATE, 0.1);
+        assertTrue(search(false, mode, 20).isEmpty());
+        assertTrue(search(true, mode, 20).isEmpty());
+    }
+
+    @ParameterizedTest
+    @EnumSource(RetrievalMode.class)
+    void shouldNeverReturnPrivateChunkWhenPublicOnlyEvenIfItIsTheBestMatch(RetrievalMode mode) throws Exception {
+        insert(1, 1, "a", AccessScope.PRIVATE, 1.0);
+        insert(2, 1, "a", AccessScope.PUBLIC, 0.7);
+        var results = search(true, mode, 20);
+        assertEquals(List.of(2L), ids(results));
+        assertEquals(AccessScope.PUBLIC, results.getFirst().accessScope());
+    }
+
+    @Test
+    void shouldRejectInvalidArguments() {
+        assertThrows(IllegalArgumentException.class, () -> repository.searchSimilar(null, vector(1), 8, false, RetrievalMode.FOCUSED));
+        assertThrows(IllegalArgumentException.class, () -> repository.searchSimilar(1L, vector(1), 8, false, null));
+        assertThrows(IllegalArgumentException.class, () -> repository.searchSimilar(1L, new float[10], 8, false, RetrievalMode.FOCUSED));
+        assertThrows(IllegalArgumentException.class, () -> repository.searchSimilar(1L, vector(1), 0, false, RetrievalMode.FOCUSED));
+        assertThrows(IllegalArgumentException.class, () -> repository.searchSimilar(1L, vector(1), 21, false, RetrievalMode.FOCUSED));
+        float[] nan = vector(1);
+        nan[5] = Float.NaN;
+        assertThrows(IllegalArgumentException.class, () -> repository.searchSimilar(1L, nan, 8, false, RetrievalMode.FOCUSED));
     }
 
     @ParameterizedTest

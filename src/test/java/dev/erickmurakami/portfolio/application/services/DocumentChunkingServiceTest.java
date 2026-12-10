@@ -74,7 +74,7 @@ class DocumentChunkingServiceTest {
         void shouldPreservePrivateAccessScope() {
                 List<DocumentChunk> chunks = service.chunkReadme(
                                 DEV_ID,
-                                readme("# Internal project", AccessScope.PRIVATE));
+                                readme("# Internal project\nSynthetic private details.", AccessScope.PRIVATE));
 
                 assertEquals(1, chunks.size());
                 assertEquals(
@@ -91,11 +91,36 @@ class DocumentChunkingServiceTest {
         void shouldPreserveSourceReference() {
                 List<DocumentChunk> chunks = service.chunkReadme(
                                 DEV_ID,
-                                readme("# Econolyze", AccessScope.PUBLIC));
+                                readme("# Econolyze\nSynthetic body.", AccessScope.PUBLIC));
 
                 assertEquals(
                                 "https://github.com/ErickMurakami/Econolyze",
                                 chunks.getFirst().getSourceReference());
+        }
+
+        @Test
+        void shouldDropSectionsWithoutUsefulContent() {
+                String markdown = "# Title only\n\n---\n\n## Real section\nSynthetic body.\n\n## Empty\n";
+
+                List<DocumentChunk> chunks = service.chunkReadme(DEV_ID, readme(markdown, AccessScope.PUBLIC));
+
+                assertEquals(1, chunks.size());
+                assertTrue(chunks.getFirst().getContent().startsWith("## Real section"));
+                assertTrue(service.chunkReadme(DEV_ID, readme("# Only a heading", AccessScope.PUBLIC)).isEmpty());
+        }
+
+        @Test
+        void shouldNormalizeWindowsLineEndings() {
+                List<DocumentChunk> chunks = service.chunkReadme(DEV_ID,
+                                readme("# A\r\nBody A\r\n\r\n## B\r\nBody B\r\n", AccessScope.PUBLIC));
+
+                assertEquals(2, chunks.size());
+                assertFalse(chunks.get(0).getContent().contains("\r"));
+        }
+
+        @Test
+        void shouldNotChunkNullReadme() {
+                assertTrue(service.chunkReadme(DEV_ID, null).isEmpty());
         }
 
         @Test
