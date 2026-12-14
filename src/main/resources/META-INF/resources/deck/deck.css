@@ -656,6 +656,10 @@ code[data-src].failed {
 
 .answer h1 { font-size: 150px; color: var(--accent); letter-spacing: .01em; }
 .answer .sub { font-size: 30px; color: var(--ink); max-width: 34ch; margin-top: 30px; }
+.answer .qrs { display: flex; gap: 48px; margin-top: 28px; }
+.answer .qrs figure { margin: 0; text-align: center; }
+.answer .qrs img { display: block; width: 200px; height: 200px; background: #fff; padding: 8px; border-radius: 8px; }
+.answer .qrs figcaption { font-size: 22px; color: var(--muted); margin-top: 10px; }
 
 /* ---------------------------------------------------------- Q&A list */
 
