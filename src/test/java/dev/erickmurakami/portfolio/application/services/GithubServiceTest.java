@@ -55,10 +55,10 @@ public class GithubServiceTest {
                 var privateRepo = repository("InternalProject", true);
 
                 when(client.findRepositories(
-                                OWNER, 100, 1, "application/vnd.github+json"))
+                                OWNER, 100, 1, "application/vnd.github+json", AUTH))
                                 .thenReturn(List.of(publicRepo, privateRepo));
 
-                when(client.findLanguages(OWNER, "Econolyze"))
+                when(client.findLanguages(OWNER, "Econolyze", AUTH))
                                 .thenReturn(Map.of(
                                                 "Java", 1000L,
                                                 "TypeScript", 500L));
@@ -73,7 +73,7 @@ public class GithubServiceTest {
                                 result.getFirst().languages());
 
                 verify(client, never())
-                                .findLanguages(OWNER, "InternalProject");
+                                .findLanguages(OWNER, "InternalProject", AUTH);
         }
 
         @Test
@@ -109,7 +109,7 @@ public class GithubServiceTest {
         void shouldReadPublicReadme() {
                 String markdown = "# Econolyze\nBuilt with Quarkus";
 
-                mockReadme(false, null, markdown);
+                mockReadme(false, AUTH, markdown);
 
                 ReadmeContent result = service.findPublicReadme(OWNER, REPO);
 
@@ -118,8 +118,8 @@ public class GithubServiceTest {
                 assertEquals(AccessScope.PUBLIC, result.accessScope());
                 assertEquals(readmeUrl(), result.sourceReference());
 
-                verify(client).findRepository(OWNER, REPO, null);
-                verify(client).findReadme(OWNER, REPO, null);
+                verify(client).findRepository(OWNER, REPO, AUTH);
+                verify(client).findReadme(OWNER, REPO, AUTH);
         }
 
         @Test
@@ -149,10 +149,10 @@ public class GithubServiceTest {
 
         @Test
         void shouldRejectReadmeExceedingDeclaredSize() {
-                when(client.findRepository(OWNER, REPO, null))
+                when(client.findRepository(OWNER, REPO, AUTH))
                                 .thenReturn(repository(REPO, false));
 
-                when(client.findReadme(OWNER, REPO, null))
+                when(client.findReadme(OWNER, REPO, AUTH))
                                 .thenReturn(new GithubReadmeResponse(
                                                 "README.md",
                                                 "base64",
@@ -178,14 +178,15 @@ public class GithubServiceTest {
                 GithubRepository lastRepo = repository("LastRepo", false);
 
                 when(client.findRepositories(
-                                OWNER, 100, 1, "application/vnd.github+json")).thenReturn(firstPage);
+                                OWNER, 100, 1, "application/vnd.github+json", AUTH)).thenReturn(firstPage);
 
                 when(client.findRepositories(
-                                OWNER, 100, 2, "application/vnd.github+json")).thenReturn(List.of(lastRepo));
+                                OWNER, 100, 2, "application/vnd.github+json", AUTH)).thenReturn(List.of(lastRepo));
 
                 when(client.findLanguages(
                                 org.mockito.ArgumentMatchers.eq(OWNER),
-                                anyString())).thenReturn(Map.of("Java", 1000L));
+                                anyString(),
+                                org.mockito.ArgumentMatchers.eq(AUTH))).thenReturn(Map.of("Java", 1000L));
 
                 List<RepositoryInfo> result = service.findPublicRepositories(OWNER);
 
@@ -193,7 +194,7 @@ public class GithubServiceTest {
                 assertEquals("LastRepo", result.getLast().name());
 
                 verify(client).findRepositories(
-                                OWNER, 100, 2, "application/vnd.github+json");
+                                OWNER, 100, 2, "application/vnd.github+json", AUTH);
         }
 
         @Test
@@ -231,10 +232,10 @@ public class GithubServiceTest {
                 String encoded = Base64.getEncoder()
                                 .encodeToString(largeContent);
 
-                when(client.findRepository(OWNER, REPO, null))
+                when(client.findRepository(OWNER, REPO, AUTH))
                                 .thenReturn(repository(REPO, false));
 
-                when(client.findReadme(OWNER, REPO, null))
+                when(client.findReadme(OWNER, REPO, AUTH))
                                 .thenReturn(new GithubReadmeResponse(
                                                 "README.md",
                                                 "base64",
@@ -249,10 +250,10 @@ public class GithubServiceTest {
 
         @Test
         void shouldRejectUnsupportedEncoding() {
-                when(client.findRepository(OWNER, REPO, null))
+                when(client.findRepository(OWNER, REPO, AUTH))
                                 .thenReturn(repository(REPO, false));
 
-                when(client.findReadme(OWNER, REPO, null))
+                when(client.findReadme(OWNER, REPO, AUTH))
                                 .thenReturn(new GithubReadmeResponse(
                                                 "README.md",
                                                 "utf-8",
@@ -271,10 +272,10 @@ public class GithubServiceTest {
 
         @Test
         void shouldRejectMissingReadmeContent() {
-                when(client.findRepository(OWNER, REPO, null))
+                when(client.findRepository(OWNER, REPO, AUTH))
                                 .thenReturn(repository(REPO, false));
 
-                when(client.findReadme(OWNER, REPO, null))
+                when(client.findReadme(OWNER, REPO, AUTH))
                                 .thenReturn(new GithubReadmeResponse(
                                                 "README.md",
                                                 "base64",
@@ -289,7 +290,7 @@ public class GithubServiceTest {
 
         @Test
         void shouldPropagateGithubApiError() {
-                when(client.findRepository(OWNER, REPO, null))
+                when(client.findRepository(OWNER, REPO, AUTH))
                                 .thenThrow(new WebApplicationException(404));
 
                 assertThrows(
@@ -299,7 +300,7 @@ public class GithubServiceTest {
 
         @Test
         void shouldRejectPrivateRepositoryFromPublicFlow() {
-                when(client.findRepository(OWNER, REPO, null))
+                when(client.findRepository(OWNER, REPO, AUTH))
                                 .thenReturn(repository(REPO, true));
 
                 IllegalArgumentException exception = assertThrows(
@@ -317,12 +318,22 @@ public class GithubServiceTest {
         }
 
         @Test
-        void shouldDiscoverPublicJobRepositoriesWithoutServerToken() {
-                when(client.findRepositories(OWNER, 100, 1, "application/vnd.github+json"))
+        void shouldDiscoverPublicJobRepositoriesFilteringPrivateOnes() {
+                when(client.findRepositories(OWNER, 100, 1, "application/vnd.github+json", AUTH))
                         .thenReturn(List.of(repository("PublicTest", false), repository("PrivateTest", true)));
                 assertEquals(List.of("PublicTest"), service.findRepoNames(OWNER, false));
-                verify(client).findRepositories(OWNER, 100, 1, "application/vnd.github+json");
+                verify(client).findRepositories(OWNER, 100, 1, "application/vnd.github+json", AUTH);
                 org.mockito.Mockito.verifyNoMoreInteractions(client);
+        }
+
+        @Test
+        void shouldOmitAuthorizationOnPublicCallsWhenTokenIsPlaceholder() {
+                service.githubToken = "unused-public-only";
+                when(client.findRepositories(OWNER, 100, 1, "application/vnd.github+json", null))
+                        .thenReturn(List.of(repository("PublicTest", false)));
+
+                assertEquals(List.of("PublicTest"), service.findRepoNames(OWNER, false));
+                verify(client).findRepositories(OWNER, 100, 1, "application/vnd.github+json", null);
         }
 
         private GithubRepository repository(

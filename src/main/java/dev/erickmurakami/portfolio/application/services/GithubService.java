@@ -24,6 +24,7 @@ public class GithubService {
 
     private static final int PAGE_SIZE = 100;
     private static final long MAX_README_BYTES = 250_000;
+    private static final String PLACEHOLDER_TOKEN = "unused-public-only";
 
     @ConfigProperty(name = "github.token")
     String githubToken;
@@ -33,13 +34,16 @@ public class GithubService {
     GithubClient client;
 
     public List<RepositoryInfo> findPublicRepositories(String username) {
+        String authorization = publicAuthorization();
+
         List<GithubRepository> repos = fetchAllPages(
-                page -> client.findRepositories(username, PAGE_SIZE, page, "application/vnd.github+json"));
+                page -> client.findRepositories(username, PAGE_SIZE, page, "application/vnd.github+json",
+                        authorization));
 
         return repos.stream()
                 .filter(r -> !r.isPrivate())
                 .map(r -> {
-                    Map<String, Long> languages = client.findLanguages(username, r.name());
+                    Map<String, Long> languages = client.findLanguages(username, r.name(), authorization);
                     return toRepositoryInfo(r, languages);
                 })
                 .toList();
@@ -63,11 +67,23 @@ public class GithubService {
     }
 
     public ReadmeContent findPublicReadme(String owner, String repository) {
-        return findReadme(owner, repository, null, true);
+        return findReadme(owner, repository, publicAuthorization(), true);
     }
 
     public ReadmeContent findAuthenticatedReadme(String owner, String repo) {
         return findReadme(owner, repo, "Bearer " + githubToken, false);
+    }
+
+    /**
+     * Authorization for public-data calls. The token only raises GitHub's rate limit (60 -> 5000/h);
+     * public flows still filter private repositories. Returns null when no real token is configured
+     * (blank or the documented placeholder), since GitHub rejects invalid tokens with 401.
+     */
+    private String publicAuthorization() {
+        if (githubToken == null || githubToken.isBlank() || PLACEHOLDER_TOKEN.equals(githubToken.strip())) {
+            return null;
+        }
+        return "Bearer " + githubToken;
     }
 
     private List<GithubRepository> fetchAllPages(IntFunction<List<GithubRepository>> fetchPage) {
@@ -144,7 +160,9 @@ public class GithubService {
                     .sorted()
                     .toList();
         }
-        return fetchAllPages(page -> client.findRepositories(username, PAGE_SIZE, page, "application/vnd.github+json"))
+        String publicAuth = publicAuthorization();
+        return fetchAllPages(
+                page -> client.findRepositories(username, PAGE_SIZE, page, "application/vnd.github+json", publicAuth))
                 .stream()
                 .filter(repo -> !repo.isPrivate())
                 .map(g -> g.name())

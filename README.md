@@ -108,7 +108,7 @@ Edit `.env` locally. Use your own AI credentials and keep this file out of versi
 | `AI_API_KEY` | Groq-compatible provider key for résumé extraction and Advisor generation. |
 | `AI_BASE_URL` | Set to `https://api.groq.com/openai/v1/` when using Groq. |
 | `AI_CHAT_MODEL` | Chat model read by the application; defaults to `openai/gpt-oss-20b`. |
-| `GITHUB_TOKEN` | Required non-empty value at startup. Public Setup does not send it to GitHub; use a placeholder such as `unused-public-only` for that flow. A valid authorised token is needed for the internal authenticated GitHub paths. |
+| `GITHUB_TOKEN` | Required non-empty value at startup. Public Setup also sends it, only to raise GitHub's rate limit (60 to 5000 requests/hour); private repositories are still excluded. If the value is blank or the placeholder `unused-public-only`, public calls are sent unauthenticated (60 requests/hour per IP). A valid authorised token is needed for the internal authenticated GitHub paths. |
 | `DB_URL` | Optional; defaults to `jdbc:postgresql://localhost:5432/portfolio_rag_advisor`. |
 | `DB_USERNAME` / `DB_PASSWORD` | Optional; both default to `postgres` for the local database. |
 
@@ -137,7 +137,7 @@ Stop the local database with `docker compose stop postgres` when finished; its d
 2. Choose manual entry or PDF import. Manual skills use the actual categories: `LANGUAGE`, `FRAMEWORK`, `DATABASE`, `ARCHITECTURE`, `TOOL` and `OTHER`.
 3. For a PDF, review the extracted name and skills. Correct, add or remove entries before saving. Import returns a draft and does not create a developer automatically.
 4. Save the profile. The returned `developerId` becomes the shared selection and updates the URL to `?developerId={id}`.
-5. Setup starts a public-only ingestion job. GitHub repository discovery and README reads in this path do not use the server's personal token.
+5. Setup starts a public-only ingestion job. GitHub repository discovery and README reads in this path send the server's token only for the higher rate limit and never include private repositories.
 6. Follow the real job state: `PENDING`, `RUNNING`, `WAITING_RATE_LIMIT`, `COMPLETED` or `FAILED`. The UI shows repository counters, chunks, current repository and the next retry time when supplied. It polls the job rather than resubmitting it while waiting.
 7. Once ingestion completes, open **Retrieval Explorer**, ask a question and choose a mode, or compare both modes with the same question.
 8. Open **Portfolio Advisor** for an evidence-based answer and recommendations. Ask in Portuguese for a Portuguese answer, or English for English. Changing the UI language does not translate an existing answer.
@@ -218,7 +218,7 @@ See [REST resources](src/main/java/dev/erickmurakami/portfolio/interfaces/rest) 
 
 [LocalApiFilter](src/main/java/dev/erickmurakami/portfolio/interfaces/rest/LocalApiFilter.java) permits `/api/v1/` only in Quarkus development mode, from loopback clients, with same-origin checks for browser requests. Cross-site browser requests are rejected. Outside development mode, these APIs return HTTP 403, although the static interface can still render. This boundary is a local demo restriction, not authentication. Do not expose development mode through a public listener, tunnel, proxy or port forward; a loopback proxy does not identify or authorise its users.
 
-Setup explicitly creates jobs with `includePrivate=false`. Public discovery and reads avoid authenticated access. Internal paths retain private-inclusive behaviour and can access repositories available to the server's token. Their token-owner check is not authentication of the person calling the application. The Advisor can retrieve private chunks already indexed under any selected developer ID within the local application.
+Setup explicitly creates jobs with `includePrivate=false`. Public discovery and reads list and accept only public repositories; the token, when set, is used solely for the rate limit. Internal paths retain private-inclusive behaviour and can access repositories available to the server's token. Their token-owner check is not authentication of the person calling the application. The Advisor can retrieve private chunks already indexed under any selected developer ID within the local application.
 
 Private sources are labelled `Private Repository 1`, `Private Repository 2`, and so on, with no URL in `sources`. **Aliases do not guarantee confidentiality.** Original chunk text is still sent to the generation provider and can contain names, URLs, client information and internal identifiers. Prompt instructions ask the model not to disclose these, but generated answers, strengths and tips are not sanitised to enforce that rule. Existing tests demonstrate this limitation.
 

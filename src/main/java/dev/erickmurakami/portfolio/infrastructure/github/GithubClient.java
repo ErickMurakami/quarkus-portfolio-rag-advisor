@@ -25,13 +25,15 @@ public interface GithubClient {
                         @PathParam("username") String username,
                         @QueryParam("per_page") int perPage,
                         @QueryParam("page") int page,
-                        @HeaderParam("Accept") String accept);
+                        @HeaderParam("Accept") String accept,
+                        @HeaderParam("Authorization") String authorization);
 
         @GET
         @Path("/repos/{owner}/{repo}/languages")
         Map<String, Long> findLanguages(
                         @PathParam("owner") String owner,
-                        @PathParam("repo") String repo);
+                        @PathParam("repo") String repo,
+                        @HeaderParam("Authorization") String authorization);
 
         @GET
         @Path("/user/repos")
